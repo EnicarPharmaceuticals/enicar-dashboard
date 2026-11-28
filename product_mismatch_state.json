@@ -524,6 +524,22 @@
       "qty": 600.0,
       "stage": "RM dispensed"
     },
+    "EPT009": {
+      "batch": "EPT009",
+      "company": "BLISS GVS PHARMA LTD(LL)",
+      "date": "2026-11-28",
+      "product": "Poved",
+      "qty": 600.0,
+      "stage": "RM dispensed"
+    },
+    "EPT010": {
+      "batch": "EPT010",
+      "company": "BLISS GVS PHARMA LTD(LL)",
+      "date": "2026-11-28",
+      "product": "Poved",
+      "qty": 600.0,
+      "stage": "RM dispensed"
+    },
     "GE21323": {
       "batch": "GE21323",
       "company": "",
@@ -548,12 +564,28 @@
       "qty": 3000.0,
       "stage": "RM dispensed"
     },
+    "GP-203872": {
+      "batch": "GP-203872",
+      "company": "Jagsonpal Pharmaceuticals Ltd",
+      "date": "2026-11-28",
+      "product": "Sudin-Ex Expectorant",
+      "qty": 3000.0,
+      "stage": "RM dispensed"
+    },
     "GP-25870": {
       "batch": "GP-25870",
       "company": "Jagsonpal Pharmaceuticals Ltd",
       "date": "2026-11-25",
       "product": "SUDIN KID",
       "qty": 1500.0,
+      "stage": "RM dispensed"
+    },
+    "GP-81869": {
+      "batch": "GP-81869",
+      "company": "Jagsonpal Pharmaceuticals Ltd",
+      "date": "2026-11-28",
+      "product": "Sudin Kid + Syrup",
+      "qty": 3000.0,
       "stage": "RM dispensed"
     },
     "LL-0211": {
