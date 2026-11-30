@@ -335,6 +335,7 @@
   "GE97304|party|galaxypharmaceuticalsltd|galaxypharma": "2026-11-29",
   "GE98305|party|galaxypharmaceuticalsltd|galaxypharma": "2026-11-30",
   "GE99306|party|galaxypharmaceuticalsltd|galaxypharma": "2026-11-30",
+  "GP-120871|party|jagsonpalpharmaceuticalsltd|grouppharmaceuticalsltd": "2026-11-30",
   "GP-202861|party|grouppharmaceuticalsltd|grouppharma": "2026-11-28",
   "GP-24864|party|grouppharmaceuticalsltd|grouppharma": "2026-11-29",
   "L-0744|product|hemoplusgoldlifeon|hemoplusgold": "2026-11-28",
@@ -460,6 +461,14 @@
   "XSBE26003|party|jbchemicalpharmaceuticalsltd|torrentpharmaceuticalslimited": "2026-11-30",
   "ZN-001|party|msnelpalifesciencesinc|sapphirelifesciencepvtltdp2p": "2026-11-28",
   "_offplan_alerted": {
+    "26CH0111": {
+      "batch": "26CH0111",
+      "company": "INDOCO REMEDIES LTD.",
+      "date": "2026-11-30",
+      "product": "CBC",
+      "qty": 3030.0,
+      "stage": "RM dispensed"
+    },
     "CNJ020": {
       "batch": "CNJ020",
       "company": "BLISS GVS PHARMA LTD(LL)",
@@ -1338,6 +1347,16 @@
         "status": "",
         "units": 50000.0
       },
+      "livogeniron|proctergamblehealthlimited|200ml": {
+        "batch": "",
+        "date": "",
+        "pack": "200 ml",
+        "party": "Procter & Gamble Health Limited",
+        "priority": "2",
+        "product": "Livogen Iron",
+        "status": "",
+        "units": 50000.0
+      },
       "loratadineoralsolutionusp|medicoremediesltdp2p|100ml": {
         "batch": "",
         "date": "",
@@ -1558,6 +1577,16 @@
         "status": "",
         "units": 33333.0
       },
+      "polybionactive|proctergamblehealthlimited|150ml": {
+        "batch": "",
+        "date": "",
+        "pack": "150 ml",
+        "party": "Procter & Gamble Health Limited",
+        "priority": "2",
+        "product": "Polybion Active",
+        "status": "",
+        "units": 99999.0
+      },
       "polybionactive|proctergamblehealthlimited|300ml": {
         "batch": "",
         "date": "",
@@ -1576,7 +1605,7 @@
         "priority": "2",
         "product": "Polybion Lc",
         "status": "",
-        "units": 66667.0
+        "units": 133334.0
       },
       "polybionlc|proctergamblehealthlimited|300ml": {
         "batch": "",
@@ -2179,14 +2208,14 @@
         "units": 10000.0
       },
       "viscid|indocoremediesltd|15ml": {
-        "batch": "26CH0091, 26CH0092, 26CH0093, 26CH0094, 26CH0095, 26CH0096, 26CH0097, 26CH0098, 26CH0099, 26CH0100, 26CH0101, 26CH0102",
+        "batch": "26CH0091, 26CH0092, 26CH0093, 26CH0094, 26CH0095, 26CH0096, 26CH0097, 26CH0098, 26CH0099, 26CH0100, 26CH0101, 26CH0102, 26CH0103, 26CH0104",
         "date": "",
         "pack": "15 ml",
         "party": "INDOCO REMEDIES LTD.",
         "priority": "2",
         "product": "Viscid",
         "status": "",
-        "units": 1200000.0
+        "units": 1400000.0
       },
       "vitaforcesyrup|londonunitedexportsltd|250ml": {
         "batch": "",
@@ -2220,6 +2249,6 @@
       }
     },
     "source": "sheet tab \"NOV PLAN\"",
-    "ts": "2026-11-27T08:57:45"
+    "ts": "2026-11-30T13:08:33"
   }
 }

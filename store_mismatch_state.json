@@ -1,5 +1,6 @@
 {
-  "BATCH|26CH0104|26CH0100": "2026-11-30",
+  "BATCH|26CH0105|26CH0100": "2026-11-30",
+  "BATCH|26CH0106|26CH0100": "2026-11-30",
   "BATCH|ALE160|ALE-140": "2026-11-29",
   "BATCH|ALE161|ALE-141": "2026-11-29",
   "BATCH|EF024|EF004": "2026-11-28",
@@ -152,6 +153,7 @@
   "PARTY|GE97304|galaxypharmaceuticalsltd|galaxypharma": "2026-11-29",
   "PARTY|GE98305|galaxypharmaceuticalsltd|galaxypharma": "2026-11-30",
   "PARTY|GE99306|galaxypharmaceuticalsltd|galaxypharma": "2026-11-30",
+  "PARTY|GP-120871|jagsonpalpharmaceuticalsltd|grouppharmaceuticalsltd": "2026-11-30",
   "PARTY|MIO-008|mvcpharmaceuticalsp2p|mvc": "2026-11-30",
   "PARTY|S-1272|shalinahealthcarepvtltd|shalinalaboratoriespvtltd": "2026-11-29",
   "PARTY|S-1478|shalinahealthcarepvtltd|shalinalaboratoriespvtltd": "2026-11-28",
