@@ -3277,6 +3277,13 @@ DATA_JSON = json.dumps({
 from html import escape as html_escape
 
 def n(v):    return f'{int(v):,}'
+def n_in(v):  # Indian digit grouping (12,34,567) to match the tiles the browser reformats
+    s = str(int(round(v))); neg = s.startswith('-'); s = s.lstrip('-')
+    if len(s) > 3:
+        head, tail = s[:-3], s[-3:]
+        head = ','.join([head[max(0, i - 2):i] for i in range(len(head), 0, -2)][::-1])
+        s = head + ',' + tail
+    return ('-' if neg else '') + s
 def pct(v):  return f'{v*100:.1f}%'
 def pctd(v): return f'{v*100:.2f}%'
 def mom_badge(v):
@@ -3664,8 +3671,8 @@ def director_summary_html():
                      'glance-comp-sub', 'made, packed & dispatched this month', C_GRN)
       + _glance_tile('BATCHES IN THE PIPELINE', 'glance-pipe', n(pipe_month),
                      'glance-pipe-sub', 'filled or packed this month, awaiting dispatch', C_SEC)
-      + tile('READY IN THE STORE', n(len(IN_STOCK)),
-             f'{n(IN_STOCK_UNITS)} packed units in the BSR (Bonded Store Room) awaiting dispatch — list below', C_SEC)
+      + tile('READY IN THE STORE', n_in(IN_STOCK_UNITS),
+             f'packed units in {n_in(len(IN_STOCK))} batches in the BSR (Bonded Store Room), awaiting dispatch — list below', C_SEC)
     )
     notes = ''.join(f'<li style="margin:3px 0">{t}</li>' for t in _attention_lines())
     return f'''
@@ -4738,9 +4745,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {{
 </style>
 </head>
 <body>
-{('<div style="background:#c62828;color:#fff;padding:12px 18px;font-weight:600;font-size:14px">'
-  '⚠️ DATA SELF-CHECK FAILED — figures below may be unreliable until fixed:<br>'
-  + '<br>'.join('&bull; ' + w for w in SELF_CHECK_WARNS) + '</div>') if SELF_CHECK_WARNS else ''}
+{('<details style="background:#c62828;color:#fff;padding:10px 18px;font-size:14px">'
+  '<summary style="cursor:pointer;font-weight:700">⚠️ ' + str(len(SELF_CHECK_WARNS)) + ' data check'
+  + ('s' if len(SELF_CHECK_WARNS) != 1 else '') + ' need fixing — some figures may be off until then '
+  '<span style="font-weight:400;opacity:.85">(tap for details)</span></summary>'
+  '<div style="margin-top:8px;font-weight:500;line-height:1.5">'
+  + '<br>'.join('&bull; ' + w for w in SELF_CHECK_WARNS) + '</div></details>') if SELF_CHECK_WARNS else ''}
 <!-- HEADER -->
 <div class="header">
   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
