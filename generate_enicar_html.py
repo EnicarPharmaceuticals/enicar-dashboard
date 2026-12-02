@@ -2031,6 +2031,13 @@ def _build_plan_view():
     summary = {
         'split': {k: dict(v) for k, v in _split.items()},
         'items': len(items),
+        # real plan lines = rows with a planned quantity; "finishing" rows are
+        # last month's orders still being worked and carry no planned qty
+        'lines': sum(1 for x in items if not x.get('finishing')),
+        'lines_started': sum(1 for x in items if not x.get('finishing') and x['srank'] > 0),
+        'lines_rm': sum(1 for x in items if not x.get('finishing') and x['batches']),
+        'fin_items': sum(1 for x in items if x.get('finishing')),
+        'fin_filled': sum(x['filled'] for x in items if x.get('finishing')),
         'units': sum(x['planned_units'] or 0 for x in items),
         'started': sum(1 for x in items if x['srank'] > 0),
         'done': sum(1 for x in items if x['srank'] == 6),
@@ -2054,9 +2061,9 @@ def _build_plan_view():
         'disp_sum': sum(x['dispatched'] for x in items),
         'rm_started': sum(1 for x in items if x['batches']),
         # carried over = tagged with a month other than this plan's own
-        'carry_items': sum(1 for x in items if x.get('month') != _PLAN_MON3),
+        'carry_items': sum(1 for x in items if x.get('month') != _PLAN_MON3 and not x.get('finishing')),
         'carry_units': sum((x['planned_units'] or 0) for x in items
-                           if x.get('month') != _PLAN_MON3),
+                           if x.get('month') != _PLAN_MON3 and not x.get('finishing')),
     }
     return items, source, summary, off_plan
 
@@ -2649,11 +2656,12 @@ def _plan_block(view):
         + _pf('rm', f'<select id="@ID@" onchange="planColFilter(\'{K}\')"><option value="">All</option>'
                     f'<option value="w">Written</option><option value="b">Blank</option></select>')
         + '</tr>')
-    pct_started = (s['started'] / s['items'] * 100) if s['items'] else 0
+    _L = s.get('lines', s['items'])
+    pct_started = (s.get('lines_started', s['started']) / _L * 100) if _L else 0
     tiles = (
-        tile('PLAN ITEMS', n(s['items']), f'{n(s["units"])} units planned in total', C_PRI)
-      + tile('STARTED', f"{s['started']} / {s['items']}", f'{pct_started:.0f}% begun · {s["batches"]} RM batches linked', C_SEC)
-      + tile('COMPLETED', n(s['done']), 'items fully dispatched (≥95% of plan)', C_GRN)
+        tile('PLAN LINES', n(_L), f'{n(s["units"])} units planned in total', C_PRI)
+      + tile('STARTED', f"{s.get('lines_started', s['started'])} / {_L}", f'{pct_started:.0f}% of lines begun · {s["batches"]} batches linked', C_SEC)
+      + tile('COMPLETED', n(s['done']), 'lines fully dispatched (≥95% of plan)', C_GRN)
       + tile('UNITS FILLED VS PLAN', n(s['filled']), f'of {n(s["units"])} planned', C_AMB)
       + tile('PACKED VS PLAN', n(s['packed_sum']), f'of {n(s["units"])} planned', C_ORG)
       + tile('DISPATCHED VS PLAN', n(s['disp_sum']), f'of {n(s["units"])} planned', '#7B1FA2')
@@ -2663,6 +2671,9 @@ def _plan_block(view):
       + (tile('↩ CARRIED OVER', n(s.get('carry_items', 0)),
               f'{n(s.get("carry_units", 0))} units still pending from earlier plans', '#F57F17')
          if s.get('carry_items') else '')
+      + (tile('⏳ LAST MONTH\'S ORDERS FINISHING', n(s['fin_items']),
+              f'older orders worked on this month — {n(s.get("fin_filled", 0))} units filled (no planned qty here)', '#006064')
+         if s.get('fin_items') else '')
     )
     _has_split = bool(((s or {}).get('split') or {}).get('prev', {}).get('planned'))
     _PREV3 = ((window_from.replace(day=1) - _td_ist(days=1)).strftime('%b').upper()
@@ -2861,7 +2872,7 @@ def _plan_block(view):
                     f'</div></td><td class="td-num" style="font-size:11px;color:#607D8B">{pc_:.0f}% filled</td></tr>')
         _tot = {k: sum((_sp.get(g_) or {}).get(k, 0) for g_ in ('prev', 'new', 'extra'))
                 for k in ('planned', 'filled', 'packed', 'dispatched')}
-        _tot['lines'] = len(items)
+        _tot['lines'] = sum(1 for x in items if not x.get('finishing'))
         split_table = (f'<div style="padding:4px 18px 12px">'
                        f'<div style="font-weight:700;color:{C_PRI};font-size:12px;margin-bottom:5px">'
                        f'{_prevm} LEFTOVER vs NEW {_thism} ORDERS</div>'
@@ -2886,11 +2897,13 @@ def _plan_block(view):
                  # (Director, 30 Sep 2026).
                  f'<div style="font-size:11px;color:#607D8B;padding:0 0 6px">'
                  f'Counts only work done <strong>this month</strong> on batches matched to a '
-                 f'plan line. A further <strong>{n(view["summary"].get("off_units", 0))} units</strong> '
-                 f'were filled this month on batches no plan line claims (listed under '
-                 f'&ldquo;Dispensed by RM but not matched&rdquo; below) — that is why the '
-                 f'<strong>PRODUCT TYPE BREAKDOWN</strong> section, which counts <strong>all</strong> '
-                 f'production, shows higher totals.'
+                 f'plan line.'
+                 + (f' A further <strong>{n(view["summary"].get("off_units", 0))} units</strong> '
+                    f'were filled this month on batches no plan line claims (listed under '
+                    f'&ldquo;Dispensed by RM but not matched&rdquo; below) — that is why the '
+                    f'<strong>PRODUCT TYPE BREAKDOWN</strong> section, which counts <strong>all</strong> '
+                    f'production, shows higher totals.'
+                    if view["summary"].get("off_units", 0) else '')
                  + (f' Another <strong>{n(view["summary"]["prev_off_units"])} units</strong> were '
                     f'filled on batches RM dispensed <strong>last month</strong> — last month&rsquo;s '
                     f'orders being finished, not unplanned work.'
@@ -2921,17 +2934,17 @@ def _plan_block(view):
     return f'''
 <div class="planblk" id="planblk-{K}" style="display:{'block' if view.get('default') else 'none'}">
   <div style="font-size:12px;color:#607D8B;padding:8px 16px 0">
-    Plan source: <strong>{source}</strong>. <strong>Click any row</strong> to see the RM batches
-    behind it. Plan lines carry no batch number — the link is made on <strong>product name</strong>,
-    and the <strong>batch number and company come from RM</strong> (loan-licence / P2P differences
-    are marked ⇄, not errors). Filling, packing and dispatch are then tracked by batch number.
+    Plan source: <strong>{source}</strong>. <strong>Tap any row</strong> to see the batches behind it.
+    Each plan line is matched to the store's (RM) batches by <strong>product name</strong>; filling,
+    packing and dispatch then follow the batch number. ⇄ means the store record names a different
+    company than the plan (loan-licence / P2P) — not an error.
   </div>
   <div class="tile-row">{tiles}</div>
   <div style="padding:2px 18px 12px">
     <div style="font-weight:700;color:{C_PRI};font-size:12px;margin-bottom:5px">HOW THE WHOLE PLAN IS MOVING (units, % of {n(s['units'])} planned)</div>
     <table style="width:100%;font-size:12px;border-collapse:collapse">
       <tr><td style="width:110px;color:#546E7A;padding:2px 0">RM started</td>
-          <td><div style="display:inline-block;background:{C_PRI};color:#fff;padding:2px 8px;border-radius:4px;min-width:60px;width:{(s['rm_started']/s['items']*100) if s['items'] else 0:.0f}%;box-sizing:border-box">{s['rm_started']} of {s['items']} items</div></td></tr>
+          <td><div style="display:inline-block;background:{C_PRI};color:#fff;padding:2px 8px;border-radius:4px;min-width:60px;width:{(s.get('lines_rm', s['rm_started'])/s.get('lines', s['items'])*100) if s.get('lines', s['items']) else 0:.0f}%;box-sizing:border-box">{s.get('lines_rm', s['rm_started'])} of {s.get('lines', s['items'])} lines</div></td></tr>
       <tr><td style="color:#546E7A;padding:2px 0">Filled</td>
           <td><div style="display:inline-block;background:{C_SEC};color:#fff;padding:2px 8px;border-radius:4px;min-width:60px;width:{min(100,(s['filled']/s['units']*100) if s['units'] else 0):.0f}%;box-sizing:border-box">{n(s['filled'])} &nbsp;({(s['filled']/s['units']*100) if s['units'] else 0:.1f}%)</div></td></tr>
       <tr><td style="color:#546E7A;padding:2px 0">Packed</td>
@@ -2974,7 +2987,7 @@ def plan_section_html():
         f'<span class="chip{" active" if i == 0 else ""}" style="font-weight:800"'
         f' onclick="event.stopPropagation();planMonth(this,\'{v["key"]}\')">'
         f'{v["label"]} &nbsp;<span style="opacity:.7;font-weight:600">'
-        f'{v["summary"]["items"]} lines · {n(v["summary"]["units"])}</span></span>'
+        f'{v["summary"].get("lines", v["summary"]["items"])} lines · {n(v["summary"]["units"])} units</span></span>'
         for i, v in enumerate(views))
     blocks = ''.join(_plan_block(v) for v in views)
     return f"""
@@ -3276,7 +3289,7 @@ DATA_JSON = json.dumps({
 # ══════════════════════════════════════════════════════════════════════════════
 from html import escape as html_escape
 
-def n(v):    return f'{int(v):,}'
+def n(v):    return n_in(v)   # Indian grouping page-wide (2 Dec 2026)
 def n_in(v):  # Indian digit grouping (12,34,567) to match the tiles the browser reformats
     s = str(int(round(v))); neg = s.startswith('-'); s = s.lstrip('-')
     if len(s) > 3:
@@ -3652,7 +3665,13 @@ disp_by_type_m = _g_disp.groupby('ProductType')['Qty'].sum()
 # Two clearly-named stock figures (both all-time, independent of the filter):
 #   packed stock  = packed, not yet dispatched  (matches the stock list section)
 #   filling WIP   = filled, not yet packed (work in progress on the floor)
-WIP_UNITS = sum(max(e['filled'] - e['packed'], 0) for e in BATCH_JOURNEY)
+# 2 Dec 2026: the plain filled−packed sum read 42 lakh — it included batches
+# already DISPATCHED whose packing was never logged (9 lakh) and batches idle
+# for months. Count only what can really be on the floor.
+_wip = [max(e['filled'] - max(e['packed'], e['dispatched']), 0) for e in BATCH_JOURNEY
+        if e.get('last') and (ist_today() - e['last']).days <= 60]
+WIP_UNITS = sum(_wip)
+WIP_BATCHES = sum(1 for v in _wip if v > 0)
 
 def _glance_tile(label, vid, value, sid, subtext, color):
     return (f'<div class="tile"><div class="tlabel">{label}</div>'
@@ -4144,6 +4163,11 @@ _XTRA_CSS = """
                              gap:6px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
     #scope-chips::-webkit-scrollbar, .nav-row::-webkit-scrollbar { display:none; }
     #scope-chips .chip, .nav-row .nav-chip { flex:0 0 auto; }
+    .tbl-wrap::before { content:'← swipe the table sideways →'; display:block; text-align:center;
+                        font-size:10px; color:#90A4AE; padding:0 0 4px; }
+    tbody[id^="plan-rows-"] > tr > td:nth-child(2) { position:sticky; left:0; z-index:1;
+        background:inherit; box-shadow:2px 0 3px -2px rgba(0,0,0,.25); max-width:150px; }
+    tbody[id^="plan-rows-"] > tr { background-color:#fff; }
   }
 """
 
@@ -4370,6 +4394,9 @@ def _dept_open_items():
         return out
     def _s(v):
         return '' if pd.isna(v) else str(v).strip()
+    def _is_today(v):
+        dt = pd.to_datetime(v, dayfirst=True, errors='coerce')
+        return pd.notna(dt) and dt.date() == today
     def _recent(v, days=120):
         dt = pd.to_datetime(v, dayfirst=True, errors='coerce')
         return pd.notna(dt) and (today - dt.date() if hasattr(dt, 'date') else today - dt).days <= days
@@ -4447,6 +4474,8 @@ def _dept_open_items():
             # remark records the original qty and why) is resolved, not blank
             if crm is not None and 'zeroed' in _s(r.iat[i, crm]).lower():
                 continue
+            if _is_today(r.iat[i, cd]):
+                continue   # today's row: the shift is still running
             prod, bat = _s(r.iat[i, cp]), _s(r.iat[i, cb])
             has_qty = any(_s(r.iat[i, c]) not in ('', '0', '0.0') for c in cqs)
             if prod and (not bat or not has_qty):
@@ -4463,6 +4492,8 @@ def _dept_open_items():
         for i in range(1, len(r)):
             if not _recent(r.iat[i, cd]):
                 continue
+            if _is_today(r.iat[i, cd]):
+                continue   # today's row: the shift is still running
             prod, qty, bat = _s(r.iat[i, cp]), _s(r.iat[i, cq]), _s(r.iat[i, cb])
             if prod and (not bat or not qty):
                 what = ('batch and quantity are blank' if not bat and not qty
@@ -4757,7 +4788,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {{
     {f'<img src="{LOGO_URI}" alt="Enicar Pharmaceuticals" style="height:52px;width:auto;background:#fff;border-radius:8px;padding:4px 8px">' if LOGO_URI else ''}
     <div>
       <h1>ENICAR</h1>
-      <div class="header-sub">PRODUCTION DASHBOARD &nbsp;|&nbsp; Generated {generated_at}</div>
+      <div class="header-sub">PRODUCTION DASHBOARD &nbsp;|&nbsp; Last updated {generated_at}</div>
     </div>
   </div>
 </div>
@@ -4905,7 +4936,7 @@ in this viewer) — the numbers below show {_glance_month_label}.</div></noscrip
     {tile('PACKED STOCK IN BSR', n(IN_STOCK_UNITS),
           'packed, not yet dispatched — today, all batches; full list in the stock section below', C_SEC)}
     {tile('FILLED, AWAITING PACKING', n(WIP_UNITS),
-          'work in progress on the floor — filled but not yet packed (today, all batches)', C_SEC)}
+          f'filled but not yet packed — {n(WIP_BATCHES)} batches active in the last 60 days', C_SEC)}
   </div>
   {f'<div style="font-size:11px;color:#90A4AE;padding:0 16px 12px">Note: {AUTO_CLEARED_COUNT} old batch(es) with small leftovers ({n(AUTO_CLEARED_TOTAL)} units, untouched 60+ days after their last dispatch) are auto-cleared from stock as samples/shrinkage.</div>' if AUTO_CLEARED_TOTAL else ''}
 </details>
@@ -5184,8 +5215,8 @@ function applyFilter() {{
     document.getElementById('filter-tag').textContent = 'MONTHLY VIEW';
     return;
   }} else {{
-    summaryCard.style.display = 'none';
     document.querySelectorAll('.container > .card').forEach(card => {{ card.style.display = ''; }});
+    summaryCard.style.display = 'none';   // after the loop — the loop un-hid it as an empty card
   }}
 
   const scope = resolveScope(sel);
@@ -5341,8 +5372,8 @@ function renderDispatch(disp, fill) {{
 // ── Staff ─────────────────────────────────────────────
 function renderStaff(staff, isDaily) {{
   if (!staff.length) {{
-    document.getElementById('s-fem').textContent = '—';
-    document.getElementById('s-male').textContent = '—';
+    document.getElementById('s-fem').textContent = 'not entered';
+    document.getElementById('s-male').textContent = 'not entered';
     return;
   }}
   const fem  = staff.reduce((s,r)=>s+(r.female||0),0);
@@ -5552,8 +5583,9 @@ function lookupBatch() {{
     out.innerHTML = `<div style="color:#90A4AE;padding:8px 4px">No batches or products match "${{q}}".</div>`;
     return;
   }}
-  // Sort: matching product alphabetically, then batch
-  hits.sort((a,b) => (a.product||'').localeCompare(b.product||'') || (a.batch||'').localeCompare(b.batch||''));
+  // Sort: most recent activity first (people look up what is running now)
+  const _lastD = b => [b.dispD, b.packD, b.fillD, b.rm].map(x => (x && (x.last || x.date)) || '').sort().pop() || '';
+  hits.sort((a,b) => _lastD(b).localeCompare(_lastD(a)) || (a.product||'').localeCompare(b.product||'') || (a.batch||'').localeCompare(b.batch||''));
   LOOKUP_HITS = hits;
   const openFirst = hits.length === 1;   // exactly one match → show its journey immediately
   let rows = '';
