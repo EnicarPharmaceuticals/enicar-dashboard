@@ -4165,8 +4165,12 @@ _XTRA_CSS = """
     #scope-chips .chip, .nav-row .nav-chip { flex:0 0 auto; }
     .tbl-wrap::before { content:'← swipe the table sideways →'; display:block; text-align:center;
                         font-size:10px; color:#90A4AE; padding:0 0 4px; }
-    tbody[id^="plan-rows-"] > tr > td:nth-child(2) { position:sticky; left:0; z-index:1;
-        background:inherit; box-shadow:2px 0 3px -2px rgba(0,0,0,.25); max-width:150px; }
+    /* left:-14px = flush with the wrapper edge (it has 14px side padding), so no
+       scrolled text peeks out to the left of the pinned column */
+    tbody[id^="plan-rows-"] > tr > td:nth-child(2),
+    table:has(> tbody[id^="plan-rows-"]) > thead th:nth-child(2) { position:sticky; left:-14px; z-index:1;
+        box-shadow:2px 0 3px -2px rgba(0,0,0,.25); }
+    tbody[id^="plan-rows-"] > tr > td:nth-child(2) { background:inherit; max-width:150px; }
     tbody[id^="plan-rows-"] > tr { background-color:#fff; }
   }
 """
