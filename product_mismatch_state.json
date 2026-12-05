@@ -298,11 +298,14 @@
   "EL-2551|party|workcellsolutionsprivatelimited|workcellsolution": "2026-12-04",
   "EL-2556|product|aurominsyrup|aurofersyrup": "2026-12-05",
   "EL-2571|party|workcellsolutionsprivatelimited|blissgvspharmaltdp2p": "2026-12-04",
+  "EL-2572|party|workcellsolutionsprivatelimited|workcellsolution": "2026-12-05",
+  "EL-2572|product|aidkofdxplus|aidkofdx": "2026-12-05",
   "EO-4040|product|selfcarehyzolointment|hyzolointment": "2026-12-03",
   "EPT006|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-05",
   "EPT007|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-04",
   "EPT008|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-04",
   "EPT009|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-04",
+  "EPT010|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-05",
   "ET-11337|product|ferrousandfolicacid|ferrousandfolicacidsyrupkanvid": "2026-12-04",
   "ET-12324|product|enicidsuspensionkanvid|enicidsuspension": "2026-12-04",
   "ET-13325|product|enicidsuspensionkanvid|enicidsuspension": "2026-12-04",
@@ -342,6 +345,8 @@
   "FA108|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-03",
   "FA109|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-03",
   "FA110|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-04",
+  "FA111|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-05",
+  "FA112|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-05",
   "GE03049|party|galaxypharmaceuticalsltd|galaxypharma": "2026-12-05",
   "GE04045|party|galaxypharmaceuticalsltd|galaxypharma": "2026-12-05",
   "GE04294|party|galaxypharmaceuticalsltd|galaxypharma": "2026-12-05",
@@ -365,6 +370,8 @@
   "GP-24864|party|grouppharmaceuticalsltd|grouppharma": "2026-12-05",
   "GP-25870|party|jagsonpalpharmaceuticalsltd|grouppharmaceuticalsltd": "2026-12-04",
   "GP-81869|party|jagsonpalpharmaceuticalsltd|grouppharmaceuticalsltd": "2026-12-04",
+  "GSE009|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-05",
+  "GSE010|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-05",
   "L-0744|product|hemoplusgoldlifeon|hemoplusgold": "2026-12-04",
   "L-0845|product|hemoplusgoldlifeon|hemoplusgold": "2026-12-04",
   "L-0848|party|lifeonlabspvtltd|leefordhealthcarelimited": "2026-12-04",
@@ -496,12 +503,68 @@
       "qty": 2525.0,
       "stage": "RM dispensed"
     },
+    "BM-17287": {
+      "batch": "BM-17287",
+      "company": "BLUE MAP PHARMACHEM (P2P)",
+      "date": "2026-12-05",
+      "product": "Multimino",
+      "qty": 2025.0,
+      "stage": "RM dispensed"
+    },
+    "BM-19288": {
+      "batch": "BM-19288",
+      "company": "BLUE MAP PHARMACHEM (P2P)",
+      "date": "2026-12-03",
+      "product": "Grokid Syrup",
+      "qty": 6000.0,
+      "stage": "RM dispensed"
+    },
     "EL-2595": {
       "batch": "EL-2595",
       "company": "Leeford Healthcare Limited",
       "date": "2026-12-02",
       "product": "Dynacaine",
       "qty": 4000.0,
+      "stage": "RM dispensed"
+    },
+    "GES010": {
+      "batch": "GES010",
+      "company": "",
+      "date": "2026-12-05",
+      "product": "Gudapet",
+      "qty": 2000.0,
+      "stage": "Filling started"
+    },
+    "GSE009": {
+      "batch": "GSE009",
+      "company": "BLISS GVS PHARMA LTD(LL)",
+      "date": "2026-12-04",
+      "product": "Gudapet",
+      "qty": 3000.0,
+      "stage": "RM dispensed"
+    },
+    "GSE010": {
+      "batch": "GSE010",
+      "company": "BLISS GVS PHARMA LTD(LL)",
+      "date": "2026-12-04",
+      "product": "Gudapet",
+      "qty": 3000.0,
+      "stage": "RM dispensed"
+    },
+    "GSE011": {
+      "batch": "GSE011",
+      "company": "BLISS GVS PHARMA LTD(LL)",
+      "date": "2026-12-04",
+      "product": "Gudapet",
+      "qty": 3000.0,
+      "stage": "RM dispensed"
+    },
+    "O6010": {
+      "batch": "O6010",
+      "company": "OXFORD LABORATORIES PVT.LTD. (P2P)",
+      "date": "2026-12-05",
+      "product": "Corilox",
+      "qty": 2020.0,
       "stage": "RM dispensed"
     }
   },
