@@ -4,170 +4,182 @@
    "team": "Packing",
    "desc": "Funbact-A EF008 — packed 65,600 vs filled 65,000: filling short, or part of the packing belongs to another batch",
    "first_seen": "2026-10-27",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "pack-half-row:r1059": {
    "team": "Packing",
    "desc": "Packing Log row 1059 — Ornid Ox susp.: no quantity entered — complete the row or delete it",
    "first_seen": "2026-10-27",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "disp-gt-fill:EL-2524": {
    "team": "Packing",
    "desc": "Bricovit Forte EL-2524 — dispatched 28,000 vs filled 27,000: filling entries missing",
    "first_seen": "2026-11-03",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "pack-half-row:r1760": {
    "team": "Packing",
    "desc": "Packing Log row 1760 — Funbact: batch and quantity are blank — complete the row or delete it",
    "first_seen": "2026-11-07",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "disp-gt-fill:FA086": {
    "team": "Packing",
    "desc": "Funbact FA086 — dispatched 12,000 vs filled 5,000: filling entries missing",
    "first_seen": "2026-11-07",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "never-filled:EF024": {
    "team": "Packing",
    "desc": "Funbact-A EF024 — packed/dispatched but no filling entry",
    "first_seen": "2026-11-14",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "pack-gt-fill:EF023": {
    "team": "Packing",
    "desc": "Funbact-A EF023 — packed 66,000 vs filled 31,000: filling short, or part of the packing belongs to another batch",
    "first_seen": "2026-11-14",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "pack-gt-fill:EF021": {
    "team": "Packing",
    "desc": "Funbact-A EF021 — packed 76,600 vs filled 66,666: filling short, or part of the packing belongs to another batch",
    "first_seen": "2026-11-14",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "disp-gt-fill:EF013": {
    "team": "Packing",
    "desc": "Funbact-A EF013 — dispatched 65,700 vs filled 60,000: filling entries missing",
    "first_seen": "2026-11-16",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "pack-gt-fill:GE08051": {
    "team": "Packing",
    "desc": "HEEL CREAM GE08051 — packed 20,090 vs filled 10,000: filling short, or part of the packing belongs to another batch",
    "first_seen": "2026-11-21",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "yield:GE08051": {
    "team": "Packing",
    "desc": "HEEL CREAM — filled/packed volume is 2.0× the RM bulk: check the batch numbers on the filling/packing rows",
    "first_seen": "2026-11-21",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "prod-no-rm:r429": {
    "team": "Production",
    "desc": "Production Log row 429 — MZ-CAL  PLUS SUSPENSION batch GE21323: no matching RM row — check the batch number against the BMR",
    "first_seen": "2026-11-22",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "never-filled:GE04052": {
    "team": "Packing",
    "desc": "Lysodol Gel GE04052 — packed/dispatched but no filling entry",
    "first_seen": "2026-11-25",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "never-filled:FA091": {
    "team": "Packing",
    "desc": "Funbact FA091 — packed/dispatched but no filling entry",
    "first_seen": "2026-11-25",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "disp-gt-fill:FA090": {
    "team": "Packing",
    "desc": "Funbact FA090 — dispatched 6,000 vs filled 4,900: filling entries missing",
    "first_seen": "2026-11-28",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "yield:EF028": {
    "team": "Packing",
    "desc": "Funbact-A — filled/packed volume is 1.2× the RM bulk: check the batch numbers on the filling/packing rows",
    "first_seen": "2026-11-28",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "prod-no-rm:r438": {
    "team": "Production",
    "desc": "Production Log row 438 — Alaize batch ALE-156: no matching RM row — check the batch number against the BMR",
    "first_seen": "2026-12-01",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "prod-no-rm:r446": {
    "team": "Production",
    "desc": "Production Log row 446 — EMITOSS batch GE14319: no matching RM row — check the batch number against the BMR",
    "first_seen": "2026-12-01",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "prod-no-rm:r454": {
    "team": "Production",
    "desc": "Production Log row 454 — Alaize batch ALE-157: no matching RM row — check the batch number against the BMR",
    "first_seen": "2026-12-01",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "prod-no-rm:r504": {
    "team": "Production",
    "desc": "Production Log row 504 — Redsun Jelly (Blackberry Flavour batch RE-171353: no matching RM row — check the batch number against the BMR",
    "first_seen": "2026-12-02",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "disp-gt-fill:GE17311": {
    "team": "Packing",
    "desc": "Nilworm Suspension GE17311 — dispatched 270,000 vs filled 263,000: filling entries missing",
    "first_seen": "2026-12-03",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "disp-gt-fill:GE18335": {
    "team": "Packing",
    "desc": "Nilworm Suspension GE18335 — dispatched 250,000 vs filled 196,000: filling entries missing",
    "first_seen": "2026-12-03",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "pack-gt-fill:FA095": {
    "team": "Packing",
    "desc": "Funbact FA095 — packed 4,825 vs filled 2,400: filling short, or part of the packing belongs to another batch",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "yield:FA095": {
    "team": "Packing",
    "desc": "Funbact — filled/packed volume is 2.0× the RM bulk: check the batch numbers on the filling/packing rows",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "disp-gt-fill:RE-271363": {
    "team": "Packing",
    "desc": "REDSUN JELLY (Vanilla Flavour) RE-271363 — dispatched 78,000 vs filled 12,000: filling entries missing",
    "first_seen": "2026-12-05",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "pack-gt-fill:6560015": {
    "team": "Packing",
    "desc": "Polygel Suspension 6560015 — packed 32,040 vs filled 25,000: filling short, or part of the packing belongs to another batch",
    "first_seen": "2026-12-05",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "never-filled:GES009": {
    "team": "Packing",
    "desc": "Gudapet GES009 — packed/dispatched but no filling entry",
    "first_seen": "2026-12-06",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
   },
   "yield:6560016": {
    "team": "Packing",
    "desc": "Polygel Suspension — filled/packed volume is 1.2× the RM bulk: check the batch numbers on the filling/packing rows",
    "first_seen": "2026-12-06",
-   "last_seen": "2026-12-07"
+   "last_seen": "2026-12-08"
+  },
+  "prod-no-rm:r539": {
+   "team": "Production",
+   "desc": "Production Log row 539 — Corilox batch 6010: no matching RM row — check the batch number against the BMR",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08"
+  },
+  "prod-no-rm:r540": {
+   "team": "Production",
+   "desc": "Production Log row 540 — Viscid batch 26CH0114: no matching RM row — check the batch number against the BMR",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08"
   }
  },
- "updated": "2026-12-07"
+ "updated": "2026-12-08"
 }
