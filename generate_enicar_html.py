@@ -4334,14 +4334,30 @@ _DEPT_EXCLUDE_KEYS = {
     'GE13301',      # Nilworm Suspension 2,400
 }
 
+# Filling & Packing section owners (Director, 4 Dec 2026) — the scoreboard and
+# the Monday reminder group the Packing items by the section that owns the line.
+_PACKING_SECTIONS = [('Ointment', 'Mhatre Sir'), ('Pouch', 'Chorghe Sir'),
+                     ('Bottle & External lines', 'Kalpesh')]
+def _section_of(ptype):
+    t = str(ptype or '').lower()
+    if 'ointment' in t or 'tube' in t or 'cream' in t:
+        return 'Ointment'
+    if 'sachet' in t or 'pouch' in t or 'jelly' in t:
+        return 'Pouch'
+    return 'Bottle & External lines'
+
 def _dept_open_items():
     items, seen = [], set()
     today = ist_today()
-    def add(team, iid, desc):
+    _pt_by_key = {_bkey(e['batch']): e.get('ptype') for e in BATCH_JOURNEY}
+    def add(team, iid, desc, ptype=None):
         if iid in seen:
             return
         seen.add(iid)
-        items.append({'id': iid, 'team': team, 'desc': desc})
+        it = {'id': iid, 'team': team, 'desc': desc}
+        if team == 'Packing':
+            it['section'] = _section_of(ptype)
+        items.append(it)
 
     # 1. Batch Journey inconsistencies (activity in the last 90 days)
     for e in BATCH_JOURNEY:
@@ -4360,20 +4376,20 @@ def _dept_open_items():
                     f"confirm the batch number printed on the goods")
             elif f == 0:
                 add('Packing', f'never-filled:{k}',
-                    f"{prod} {e['batch']} — packed/dispatched but no filling entry")
+                    f"{prod} {e['batch']} — packed/dispatched but no filling entry", e.get('ptype'))
             else:
                 add('Packing', f'disp-gt-fill:{k}',
-                    f"{prod} {e['batch']} — dispatched {int(d):,} vs filled {int(f):,}: filling entries missing")
+                    f"{prod} {e['batch']} — dispatched {int(d):,} vs filled {int(f):,}: filling entries missing", e.get('ptype'))
         elif f > 0 and p > f + 500:
             add('Packing', f'pack-gt-fill:{k}',
                 f"{prod} {e['batch']} — packed {int(p):,} vs filled {int(f):,}: "
-                f"filling short, or part of the packing belongs to another batch")
+                f"filling short, or part of the packing belongs to another batch", e.get('ptype'))
 
     # 2. Impossible physical yields (filled/packed volume exceeds the RM bulk)
     for w in YIELD_WARNS:
         add('Packing', f"yield:{w['batch']}",
             f"{w['product']} — filled/packed volume is {w['ratio']:.1f}× the RM bulk: "
-            f"check the batch numbers on the filling/packing rows")
+            f"check the batch numbers on the filling/packing rows", _pt_by_key.get(_bkey(w['batch'])))
 
     # 3. Raw-row scans on the entry sheet (row numbers are live sheet rows).
     # Columns are resolved from the HEADER ROW by canonical name, never by
@@ -4470,7 +4486,7 @@ def _dept_open_items():
         r = _raw('➕ Packing Log')
         cd, cp, cb = _col(r, 'Date'), _col(r, 'Product Name'), _col(r, 'Batch No')
         cqs = _cols_all(r, 'Carton', 'Sleeve', 'Naked')
-        crm = _col(r, 'Remarks')
+        crm = _col(r, 'Remarks'); cpt = _col(r, 'Product Type')
         for i in range(1, len(r)):
             if not _recent(r.iat[i, cd]):
                 continue
@@ -4486,13 +4502,15 @@ def _dept_open_items():
                 what = ('batch and quantity are blank' if not bat and not has_qty
                         else 'batch number is blank' if not bat else 'no quantity entered')
                 add('Packing', f'pack-half-row:r{i+4}',
-                    f"Packing Log row {i+4} — {prod[:32]}: {what} — complete the row or delete it")
+                    f"Packing Log row {i+4} — {prod[:32]}: {what} — complete the row or delete it",
+                    _s(r.iat[i, cpt]) if cpt is not None else None)
     except Exception as _e:
         print(f'  (scoreboard Packing scan skipped: {_e})')
     try:   # Filling half rows
         r = _raw('➕ Filling Log')
         cd, cp = _col(r, 'Date'), _col(r, 'Product Name')
         cq, cb = _col(r, 'Qty Filled'), _col(r, 'Batch No')
+        cpt = _col(r, 'Product Type')
         for i in range(1, len(r)):
             if not _recent(r.iat[i, cd]):
                 continue
@@ -4503,7 +4521,8 @@ def _dept_open_items():
                 what = ('batch and quantity are blank' if not bat and not qty
                         else 'batch number is blank' if not bat else 'no quantity entered')
                 add('Packing', f'fill-half-row:r{i+4}',
-                    f"Filling Log row {i+4} — {prod[:32]}: {what} — complete the row or delete it")
+                    f"Filling Log row {i+4} — {prod[:32]}: {what} — complete the row or delete it",
+                    _s(r.iat[i, cpt]) if cpt is not None else None)
     except Exception as _e:
         print(f'  (scoreboard Filling scan skipped: {_e})')
     try:   # Dispatch rows this month without a PO number → one aggregate item
@@ -4574,20 +4593,38 @@ def dept_scoreboard_html():
             col = '#E65100' if (oldest or 0) <= 7 else '#B71C1C'
             sub = (f'oldest open {oldest} day(s)' if oldest is not None
                    else 'open item(s)')
+        if its and team == 'Packing':
+            _cnt = {secn: sum(1 for it in its if it.get('section') == secn) for secn, _ in _PACKING_SECTIONS}
+            sub += ' · ' + ' · '.join(f'{secn.split(" ")[0]} {n_}' for secn, n_ in _cnt.items() if n_)
         tiles += tile(label, ('0' if not its else str(len(its))), sub, col)
+        def _li(it):
+            a = _DEPT_AGES.get(it['id'])
+            chip = ('' if a is None else
+                    f'<span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:9px;'
+                    f'background:{"#E8F5E9" if a <= 3 else "#FFF3E0" if a <= 7 else "#FFEBEE"};'
+                    f'color:{"#1B5E20" if a <= 3 else "#E65100" if a <= 7 else "#B71C1C"}">'
+                    f'{"new today" if a == 0 else f"{a} d open"}</span> ')
+            return f'<li style="margin:3px 0">{chip}{it["desc"]}</li>'
         if its:
-            lis = ''
-            for it in sorted(its, key=lambda x: -(_DEPT_AGES.get(x['id'], 0))):
-                a = _DEPT_AGES.get(it['id'])
-                chip = ('' if a is None else
-                        f'<span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:9px;'
-                        f'background:{"#E8F5E9" if a <= 3 else "#FFF3E0" if a <= 7 else "#FFEBEE"};'
-                        f'color:{"#1B5E20" if a <= 3 else "#E65100" if a <= 7 else "#B71C1C"}">'
-                        f'{"new today" if a == 0 else f"{a} d open"}</span> ')
-                lis += f'<li style="margin:3px 0">{chip}{it["desc"]}</li>'
-            lists += (f'<div style="padding:2px 18px 8px"><div style="font-weight:700;font-size:12px;'
-                      f'color:{C_PRI}">{label} — {len(its)} item(s)</div>'
-                      f'<ul style="margin:4px 0 0;padding-left:18px;font-size:12px;color:#37474F">{lis}</ul></div>')
+            srt = sorted(its, key=lambda x: -(_DEPT_AGES.get(x['id'], 0)))
+            if team == 'Packing':
+                # one block per section, headed by the section owner
+                blocks = ''
+                for secn, owner in _PACKING_SECTIONS:
+                    sits = [it for it in srt if it.get('section') == secn]
+                    if not sits:
+                        continue
+                    blocks += (f'<div style="font-weight:700;font-size:12px;color:{C_SEC};margin-top:8px">'
+                               f'{secn} — {owner} · {len(sits)} item(s)</div>'
+                               f'<ul style="margin:4px 0 0;padding-left:18px;font-size:12px;color:#37474F">'
+                               + ''.join(_li(it) for it in sits) + '</ul>')
+                lists += (f'<div style="padding:2px 18px 8px"><div style="font-weight:700;font-size:12px;'
+                          f'color:{C_PRI}">{label} — {len(its)} item(s)</div>{blocks}</div>')
+            else:
+                lists += (f'<div style="padding:2px 18px 8px"><div style="font-weight:700;font-size:12px;'
+                          f'color:{C_PRI}">{label} — {len(its)} item(s)</div>'
+                          f'<ul style="margin:4px 0 0;padding-left:18px;font-size:12px;color:#37474F">'
+                          + ''.join(_li(it) for it in srt) + '</ul></div>')
     total = len(DEPT_OPEN_ITEMS)
     note = ('<div style="font-size:11px;color:#607D8B;padding:0 18px 12px">An item clears from this board '
             'automatically within 15 minutes of the correction in the entry sheet. Each team also gets a '
