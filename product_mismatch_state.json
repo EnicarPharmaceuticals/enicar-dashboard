@@ -572,6 +572,14 @@
       "product": "Corilox",
       "qty": 2020.0,
       "stage": "RM dispensed"
+    },
+    "S-0785": {
+      "batch": "S-0785",
+      "company": "",
+      "date": "2026-12-09",
+      "product": "Shalmethazine",
+      "qty": 15150.0,
+      "stage": "Filling started"
     }
   },
   "_offplan_digest_sent": "2026-11-30",
@@ -807,6 +815,16 @@
         "status": "",
         "units": 75000.0
       },
+      "anticidplus|londonunitedmedimpexpvtltd|200ml": {
+        "batch": "",
+        "date": "",
+        "pack": "200 ml",
+        "party": "London United Medimpex Pvt. Ltd",
+        "priority": "2",
+        "product": "Anticid Plus",
+        "status": "",
+        "units": 24250.0
+      },
       "aziglobin|socomedpharmapvtltd|200ml": {
         "batch": "",
         "date": "",
@@ -917,6 +935,16 @@
         "status": "",
         "units": 100000.0
       },
+      "corilox|oxfordlaboratoriespvtltdp2p|100ml": {
+        "batch": "",
+        "date": "",
+        "pack": "100 ml",
+        "party": "OXFORD LABORATORIES PVT.LTD. (P2P)",
+        "priority": "2",
+        "product": "Corilox",
+        "status": "",
+        "units": 20200.0
+      },
       "cotrironaksuspensionpo16|ronakeximpvtltd|100ml": {
         "batch": "",
         "date": "",
@@ -966,6 +994,16 @@
         "product": "Daslin NF",
         "status": "",
         "units": 25000.0
+      },
+      "dynacaine|leefordhealthcarelimited|200ml": {
+        "batch": "",
+        "date": "",
+        "pack": "200 ml",
+        "party": "Leeford Healthcare Limited",
+        "priority": "2",
+        "product": "Dynacaine",
+        "status": "",
+        "units": 20000.0
       },
       "ferrolex|londonunitedexportsltd|200ml": {
         "batch": "",
@@ -1056,6 +1094,26 @@
         "product": "Godapet",
         "status": "",
         "units": 35000.0
+      },
+      "grokidsyrup|bluemappharmachemp2p|200ml": {
+        "batch": "",
+        "date": "",
+        "pack": "200 ml",
+        "party": "BLUE MAP PHARMACHEM (P2P)",
+        "priority": "2",
+        "product": "Grokid Syrup",
+        "status": "",
+        "units": 30000.0
+      },
+      "gudapet|blissgvspharmaltdll|200ml": {
+        "batch": "",
+        "date": "",
+        "pack": "200 ml",
+        "party": "BLISS GVS PHARMA LTD(LL)",
+        "priority": "2",
+        "product": "Gudapet",
+        "status": "",
+        "units": 45000.0
       },
       "icotin30|ronakeximpvtltd|200ml": {
         "batch": "",
@@ -1167,6 +1225,16 @@
         "status": "",
         "units": 20000.0
       },
+      "multimino|bluemappharmachemp2p|200ml": {
+        "batch": "",
+        "date": "",
+        "pack": "200 ml",
+        "party": "BLUE MAP PHARMACHEM (P2P)",
+        "priority": "2",
+        "product": "Multimino",
+        "status": "",
+        "units": 10125.0
+      },
       "mycogabgel30gm|galaxypharmaceuticalsltd|30gm": {
         "batch": "",
         "date": "",
@@ -1246,6 +1314,16 @@
         "product": "Ornid ox",
         "status": "",
         "units": 25000.0
+      },
+      "paraminesyrup|indocoremediesltd|100ml": {
+        "batch": "",
+        "date": "",
+        "pack": "100 ml",
+        "party": "INDOCO REMEDIES LTD.",
+        "priority": "2",
+        "product": "Paramine Syrup",
+        "status": "",
+        "units": 15000.0
       },
       "povidone|blissgvspharmaltdp2p|125ml": {
         "batch": "",
@@ -1657,6 +1735,16 @@
         "status": "",
         "units": 70000.0
       },
+      "viscid|indocoremediesltd|15ml": {
+        "batch": "",
+        "date": "",
+        "pack": "15 ml",
+        "party": "INDOCO REMEDIES LTD.",
+        "priority": "2",
+        "product": "Viscid",
+        "status": "",
+        "units": 500000.0
+      },
       "vitaforcesyrup|londonunitedexportsltd|250ml": {
         "batch": "",
         "date": "",
@@ -1689,6 +1777,6 @@
       }
     },
     "source": "sheet tab \"DEC PLAN\"",
-    "ts": "2026-12-02T17:45:25"
+    "ts": "2026-12-09T15:32:12"
   }
 }
