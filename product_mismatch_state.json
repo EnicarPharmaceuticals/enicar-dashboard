@@ -533,6 +533,22 @@
       "qty": 4000.0,
       "stage": "RM dispensed"
     },
+    "EL-2599": {
+      "batch": "EL-2599",
+      "company": "",
+      "date": "2026-12-10",
+      "product": "Zinc Syrup",
+      "qty": 47000.0,
+      "stage": "Filling started"
+    },
+    "EL-2600": {
+      "batch": "EL-2600",
+      "company": "",
+      "date": "2026-12-10",
+      "product": "Zinc Syrup",
+      "qty": 10000.0,
+      "stage": "Filling started"
+    },
     "GES010": {
       "batch": "GES010",
       "company": "",
@@ -579,6 +595,14 @@
       "date": "2026-12-09",
       "product": "Shalmethazine",
       "qty": 15150.0,
+      "stage": "Filling started"
+    },
+    "S-1384": {
+      "batch": "S-1384",
+      "company": "",
+      "date": "2026-12-10",
+      "product": "TOSSEGO",
+      "qty": 15000.0,
       "stage": "Filling started"
     }
   },
