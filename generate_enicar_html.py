@@ -4280,7 +4280,7 @@ window.addEventListener('scroll', function() {
     var F = function(v){ return Math.round(v).toLocaleString('en-IN'); };
     el.innerHTML = '<span class="today-dot"></span><span>⏱ ' + lbl + ' · ' + ds + '</span>'
       + '<span>Filled <b>' + F(s[0]) + '</b></span><span>Packed <b>' + F(s[1]) + '</b></span>'
-      + '<span>Dispatched <b>' + F(s[2]) + '</b></span>'
+      + '<span>Dispatched <b>' + (s[2] === 0 && window.DISP_UPTO && DISP_UPTO < k ? '<span style="font-size:12px;font-weight:600">not entered yet</span>' : F(s[2])) + '</b></span>'
       + (lbl === 'YESTERDAY' ? '<span style="opacity:.8;font-weight:500">no entries yet today</span>' : '');
     el.style.display = 'flex';
   } catch (e) {}
@@ -4401,6 +4401,19 @@ def _section_of(ptype):
         return 'Pouch'
     return 'Bottle & External lines'
 
+# How far the Dispatch Log is filled. It is typed 2-5 days late, and an empty day
+# used to read as "0 dispatched" everywhere (Director, 12 Dec 2026).
+DISP_UPTO = max((d for d in disp_df['Date'] if d is not None and not pd.isna(d) and d <= ist_today()), default=None)
+def _disp_missing_days():
+    if not DISP_UPTO:
+        return []
+    out, d = [], DISP_UPTO + _td_ist(days=1)
+    while d < ist_today():
+        if d.weekday() != 6:
+            out.append(d)
+        d += _td_ist(days=1)
+    return out
+
 def _dept_open_items():
     items, seen = [], set()
     today = ist_today()
@@ -4442,6 +4455,13 @@ def _dept_open_items():
                 bits.append(f"{'filling' if sd == 'fill' else 'packing'} row{'s' if len(rw) > 1 else ''} "
                             + ', '.join(f'{r_} ({n(q_)})' for r_, q_ in rw))
         return (' Look at ' + '; '.join(bits) + '.') if bits else ''
+
+    _miss = _disp_missing_days()
+    if len(_miss) >= 2:
+        add('Exports', 'dispatch-late',
+            f"Dispatch Log is filled only up to {DISP_UPTO:%d %b}. {len(_miss)} working days are missing "
+            f"({', '.join(f'{x:%d %b}' for x in _miss[:8])}{' …' if len(_miss) > 8 else ''}). Enter each day's "
+            f"dispatches the same evening — until then the daily report shows them as \"not entered yet\".")
 
     # 1. One item per batch. A batch that fails two checks (packed > filled AND
     # more than the bulk can make) is ONE mistake, so it gets one line.
@@ -4491,6 +4511,11 @@ def _dept_open_items():
                     f"batch's number or is entered twice." + _where(k, 'pack') if _full else
                     f"only {n(f)} filled: {n(p - f)} of filling is missing, or a packing row has the wrong "
                     f"batch number." + _where(k, 'fill', 'pack')), pt)
+        elif p > 0 and d > p * 1.05 and (d - p) > 100:
+            # same rule as the sheet's "⚠ MORE THAN PACKED"
+            add('Packing', f'disp-gt-pack:{kid}',
+                f"{head} — {n(d)} dispatched, only {n(p)} packed: {n(d - p)} of packing is missing. "
+                f"Add the missing packing rows." + _where(k, 'pack'), pt)
 
     # 3. Raw-row scans on the entry sheet (row numbers are live sheet rows).
     # Columns are resolved from the HEADER ROW by canonical name, never by
@@ -4560,6 +4585,15 @@ def _dept_open_items():
                 f"no recent batch of this product exists to top up — please confirm")
     except Exception as _e:
         print(f'  (scoreboard RM scan skipped: {_e})')
+    try:
+        for i in range(1, len(r)):
+            prod, bat = _s(r.iat[i, cp]), _s(r.iat[i, cb])
+            if prod and bat not in ('', '-') and not _s(r.iat[i, cdt]):
+                add('Stores', f'no-rm:{_bid(bat)}',      # id kept: same batch, same age
+                    f"{' '.join(prod.split())[:38]} batch {bat} — RM Dispensing row {i+4} has no dispensing date. "
+                    f"The row was filled in from the Production Log; enter the date and check the quantities.")
+    except Exception as _e:
+        print(f'  (scoreboard RM date scan skipped: {_e})')
     # NOTE (14 Nov 2026): do NOT re-add an rm-dup-batch detector. The same batch
     # number on two RM rows is the store's legitimate top-up practice (extra bulk
     # against an existing batch to fix a quantity problem) — RE-131349, MUCE-196,
@@ -5117,7 +5151,7 @@ in this viewer) — the numbers below show {_glance_month_label}.</div></noscrip
 <details class="card">
   <summary>{sec('  ━━&nbsp;&nbsp;DISPATCH &nbsp;&amp;&nbsp; BSR &nbsp; STOCK &nbsp;━━', C_ORG)}</summary>
   <div class="tile-row">
-    <div class="tile"><div class="tlabel">DISPATCHED</div><div class="tvalue" id="d-total" style="color:{C_ORG}">{n(d_month)}</div><div class="tsub">units dispatched (follows the date filter)</div></div>
+    <div class="tile"><div class="tlabel">DISPATCHED</div><div class="tvalue" id="d-total" style="color:{C_ORG}">{n(d_month)}</div><div class="tsub">units dispatched (follows the date filter){f" · log filled till {DISP_UPTO:%d %b}" if DISP_UPTO else ""}</div></div>
     <div class="tile"><div class="tlabel">DISPATCH / FILL</div><div class="tvalue" id="d-ratio" style="color:{C_ORG}">{pct(d_ratio_m)}</div><div class="tsub">dispatched ÷ filled</div></div>
     {tile('PACKED STOCK IN BSR', n(IN_STOCK_UNITS),
           'packed, not yet dispatched — today, all batches; full list in the stock section below', C_SEC)}
@@ -5224,6 +5258,8 @@ const LINES = ENICAR.lines;
 
 // ── Helpers ──────────────────────────────────────────
 const fmt = v => Math.round(v).toLocaleString('en-IN');
+var DISP_UPTO = "{DISP_UPTO.isoformat() if DISP_UPTO else ''}";
+const DISP_NOTE = "{f' · dispatch log filled till {DISP_UPTO:%d %b}' if DISP_UPTO and len(_disp_missing_days()) else ''}";
 const pct = (a,b) => b ? (a/b*100).toFixed(1)+'%' : '0.0%';
 
 // Fixed display order for line breakdowns:
@@ -5648,7 +5684,7 @@ function updateGlance(sel) {{
   document.getElementById('glance-pack').textContent = fmt(pTot);
   document.getElementById('glance-pack-sub').textContent = `packed ${{phrase}}`;
   document.getElementById('glance-disp').textContent = fmt(dTot);
-  document.getElementById('glance-disp-sub').textContent = `sent to ${{parties.size}} customers ${{phrase}}`;
+  document.getElementById('glance-disp-sub').textContent = `sent to ${{parties.size}} customers ${{phrase}}` + DISP_NOTE;
   document.getElementById('glance-comp').textContent = fmt(comp);
   document.getElementById('glance-comp-sub').textContent = `made, packed & dispatched ${{phrase}}`;
   document.getElementById('glance-pipe').textContent = fmt(pipe);
