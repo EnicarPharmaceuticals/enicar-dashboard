@@ -267,6 +267,27 @@
    "section": null,
    "first_seen": "2026-12-12",
    "last_seen": "2026-12-12"
+  },
+  "fill-half-row:r1931": {
+   "team": "Packing",
+   "desc": "Filling Log row 1931 — Zinc Sulphate Oral Solution IP 2: batch number is blank — complete the row or delete it",
+   "section": "Bottle & External lines",
+   "first_seen": "2026-12-12",
+   "last_seen": "2026-12-12"
+  },
+  "fill-half-row:r1932": {
+   "team": "Packing",
+   "desc": "Filling Log row 1932 — Adult Bedikof: batch number is blank — complete the row or delete it",
+   "section": "Bottle & External lines",
+   "first_seen": "2026-12-12",
+   "last_seen": "2026-12-12"
+  },
+  "fill-half-row:r1933": {
+   "team": "Packing",
+   "desc": "Filling Log row 1933 — Zinc Sulphate Oral Solution IP 2: batch number is blank — complete the row or delete it",
+   "section": "Bottle & External lines",
+   "first_seen": "2026-12-12",
+   "last_seen": "2026-12-12"
   }
  },
  "updated": "2026-12-12"
