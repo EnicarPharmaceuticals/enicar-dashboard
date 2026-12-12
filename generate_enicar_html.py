@@ -520,13 +520,21 @@ disp_by_type = cur(disp_df).groupby('ProductType')['Qty'].sum()
 import json, re as _re_bj
 
 def _bkey(b):
-    """Batch key — uppercase, no spaces (matches the typo checker)."""
+    """Batch key — uppercase letters and digits only, so GE-105328, GE105328
+    and "ge 105328" are ONE batch. Until 12 Dec 2026 the hyphen counted, and a
+    store row typed with it made every other log read "NO RM ROW". Checked that
+    day over all five logs: ignoring punctuation joins no two different batches."""
+    raw = _re_bj.sub(r'\s+', '', str(b)).upper()
+    return _re_bj.sub(r'[^A-Z0-9]', '', raw) or raw      # "-" stays "-"
+
+def _bid(b):
+    """Batch as people write it (hyphen kept) — for item ids and messages."""
     return _re_bj.sub(r'\s+', '', str(b)).upper()
 
 # Load the frozen opening-stock baseline (created once, never auto-rewritten).
 _BASELINE_PATH = os.path.join(HERE, 'batch_baseline.json')
 try:
-    OPENING_STOCK = set(json.load(open(_BASELINE_PATH)).get('batches', []))
+    OPENING_STOCK = {_bkey(b) for b in json.load(open(_BASELINE_PATH)).get('batches', [])}
 except Exception:
     OPENING_STOCK = set()
     print('  Note: batch_baseline.json not found — opening stock not classified.')
@@ -715,7 +723,7 @@ def _rm_info():
             continue
         k = _bkey(b)
         d = pd.to_datetime(r.get('DISPENSING DATE'), errors='coerce')
-        e = info.setdefault(k, {'date': None, 'customer': None, 'product': None, 'size': 0.0,
+        e = info.setdefault(k, {'batch': str(b).strip(), 'date': None, 'customer': None, 'product': None, 'size': 0.0,
                                 'plan_type': None, 'pack': None})
         if pd.notna(d) and (e['date'] is None or d.date() < e['date']):
             e['date'] = d.date()
@@ -779,7 +787,8 @@ def _yield_warns():
                           or 0 <= (t['date'] - rd).days <= 45))
             rmv += tv
         if worst > rmv * 1.15 + 5:
-            out.append({'batch': k, 'product': e['product'][:34], 'rm': rmv,
+            out.append({'batch': _bid((next((x['batch'] for x in BATCH_JOURNEY if _bkey(x['batch']) == k), k))),
+                        'key': k, 'product': e['product'][:34], 'rm': rmv,
                         'fv': e['fv'], 'pv': e['pv'], 'ratio': worst / rmv})
     out.sort(key=lambda x: -x['ratio'])
     return out[:10]
@@ -1833,20 +1842,28 @@ def _build_plan_view():
     # quantity in THIS month's plan document, only the work itself.
     _prev3_fin = (PLAN_WINDOW_FROM - timedelta(days=1)).strftime('%b').upper()
     _fin_grp = {}
+    _mon_end = date(PLAN_WINDOW_FROM.year, PLAN_WINDOW_FROM.month,
+                    calendar.monthrange(PLAN_WINDOW_FROM.year, PLAN_WINDOW_FROM.month)[1])
     for b in rmw:
         if b['key'] in used_keys:
             continue
         _ffd = FILL_DATES.get(b['key'])
-        if not (b['date'] < PLAN_WINDOW_FROM
-                or (_ffd and _ffd['first'] < PLAN_WINDOW_FROM)):
-            continue                      # not last month's order
+        _unpl = not (b['date'] < PLAN_WINDOW_FROM
+                     or (_ffd and _ffd['first'] < PLAN_WINDOW_FROM))
+        # Not last month's order either: a product that started before it was
+        # put on the plan list. It used to raise a red banner until somebody
+        # typed a plan line by hand; now it shows as "NOT IN PLAN LIST" with
+        # its real output and no invented planned quantity (12 Dec 2026).
+        if _unpl and (b['date'] > _mon_end or (_ffd and _ffd['first'] > _mon_end)):
+            continue                      # next month's work — not this view
         qty = _batch_totals_window(b['key'], PLAN_WINDOW_FROM)
         if not any(v > 0 for v in qty.values()):
             continue                      # no work this month — nothing to show
-        used_keys.add(b['key'])
+        if not _unpl:
+            used_keys.add(b['key'])       # unplanned stays on the off-plan list too
         _upd, _udd = PACK_DATES.get(b['key']), DISP_DATES.get(b['key'])
-        _g = _fin_grp.setdefault(_pcanon(b['product']), {
-            'product': b['product'], 'party': b['customer'] or '',
+        _g = _fin_grp.setdefault((_pcanon(b['product']), _unpl), {
+            'product': b['product'], 'party': b['customer'] or '', 'unplanned': _unpl,
             'pack': b.get('pack') or '', 'batches': []})
         _g['batches'].append({
             '_slice': None, '_by_pack': None,
@@ -1867,17 +1884,20 @@ def _build_plan_view():
         _st, _sr = (('🟠 Dispatching', 5) if _d > 0 else
                     ('🟡 Packed', 4) if _p > 0 else ('🔵 Filling', 3))
         items.append({
-            'finishing': True, 'product': _g['product'], 'party_canon': _g['party'],
+            'finishing': True, 'unplanned': _g['unplanned'],   # finishing = "no planned qty here"
+            'product': _g['product'], 'party_canon': _g['party'],
             'display_party': _g['party'], 'party_differs': False, 'rm_customers': [],
             'pack': (_g['pack'] + ' ml' if re.fullmatch(r'[\d.]+', str(_g['pack'])) else _g['pack']),
             'ptype': '', 'cat': plan_category(_g['product'], _g['pack']),
             'planned_units': 0, 'filled': _f, 'packed': _p, 'dispatched': _d,
             'pct': 0, 'batches': _g['batches'], 'status': _st, 'srank': _sr,
-            'priority': None, 'flag': '', 'month': _prev3_fin,
+            'priority': None, 'flag': '',
+            'month': PLAN_WINDOW_FROM.strftime('%b').upper() if _g['unplanned'] else _prev3_fin,
             'rm_status': '', 'rm_date': None, 'rm_batch': '',
             'prev_units': 0, 'extra_units': 0, 'mixed_carton': False,
             'lots': 1, 'carry_months': None, 'carry_units': 0, 'updated_by': '',
-            'linked_by': 'last month\'s order — work done this month',
+            'linked_by': ('not on the plan list — work done this month' if _g['unplanned']
+                          else 'last month\'s order — work done this month'),
         })
 
     # ── Dispensing schedule ──────────────────────────────────────────────
@@ -2010,9 +2030,15 @@ def _build_plan_view():
     # Leftover vs new: on a line holding both, work counts against last
     # month's balance first (it is priority 1), the rest against the new order.
     from collections import Counter as _Ctr
-    _split = {'prev': _Ctr(), 'new': _Ctr(), 'extra': _Ctr()}
+    _split = {'prev': _Ctr(), 'new': _Ctr(), 'extra': _Ctr(), 'fin': _Ctr(), 'unp': _Ctr()}
     for x in items:
         pl = float(x['planned_units'] or 0)
+        if x.get('finishing'):            # no planned quantity — own row, not "leftover"
+            _side = 'unp' if x.get('unplanned') else 'fin'
+            _split[_side]['lines'] += 1
+            for f in ('filled', 'packed', 'dispatched'):
+                _split[_side][f] += float(x.get(f) or 0)
+            continue
         if float(x.get('extra_units') or 0) >= pl > 0:      # a line that is wholly outside the plan
             _split['extra']['lines'] += 1; _split['extra']['planned'] += pl
             for f in ('filled', 'packed', 'dispatched'):
@@ -2036,8 +2062,10 @@ def _build_plan_view():
         'lines': sum(1 for x in items if not x.get('finishing')),
         'lines_started': sum(1 for x in items if not x.get('finishing') and x['srank'] > 0),
         'lines_rm': sum(1 for x in items if not x.get('finishing') and x['batches']),
-        'fin_items': sum(1 for x in items if x.get('finishing')),
-        'fin_filled': sum(x['filled'] for x in items if x.get('finishing')),
+        'fin_items': sum(1 for x in items if x.get('finishing') and not x.get('unplanned')),
+        'fin_filled': sum(x['filled'] for x in items if x.get('finishing') and not x.get('unplanned')),
+        'unp_items': sum(1 for x in items if x.get('unplanned')),
+        'unp_filled': sum(x['filled'] for x in items if x.get('unplanned')),
         'units': sum(x['planned_units'] or 0 for x in items),
         'started': sum(1 for x in items if x['srank'] > 0),
         'done': sum(1 for x in items if x['srank'] == 6),
@@ -2674,6 +2702,9 @@ def _plan_block(view):
       + (tile('⏳ LAST MONTH\'S ORDERS FINISHING', n(s['fin_items']),
               f'older orders worked on this month — {n(s.get("fin_filled", 0))} units filled (no planned qty here)', '#006064')
          if s.get('fin_items') else '')
+      + (tile('🆕 NOT IN PLAN LIST', n(s['unp_items']),
+              f'products started without a plan line — {n(s.get("unp_filled", 0))} units filled', '#AD1457')
+         if s.get('unp_items') else '')
     )
     _has_split = bool(((s or {}).get('split') or {}).get('prev', {}).get('planned'))
     _PREV3 = ((window_from.replace(day=1) - _td_ist(days=1)).strftime('%b').upper()
@@ -2748,7 +2779,9 @@ def _plan_block(view):
                                       f'padding:1px 6px;font-size:10px;font-weight:800;white-space:nowrap">{txt}</span>')
         _vq = (_tag('❓ VERMA SIR', '#FFF8E1', '#B71C1C')
                if 'verma sir please confirm' in str(it.get('remark') or '').lower() else '')
-        if it.get('finishing'):
+        if it.get('unplanned'):
+            _src, _srctag = 'unp', _tag('🆕 NOT IN PLAN LIST', '#FCE4EC', '#AD1457')
+        elif it.get('finishing'):
             _src, _srctag = 'fin', _tag(f'⏳ {_PREV3} ORDER — FINISHING', '#E0F7FA', '#006064')
         elif _has_split:
             _pu = min(float(it.get('prev_units') or 0), float(it['planned_units'] or 0))
@@ -2822,9 +2855,12 @@ def _plan_block(view):
         chips2 += ''.join(_chip(p, lbl) for p, lbl in
                           [(-6, f'THIS MONTH ({len(items) - _carried})'),
                            (-7, f'↩ CARRIED OVER ({_carried})')])
-    _nfin = sum(1 for x in items if x.get('finishing'))
+    _nunp = sum(1 for x in items if x.get('unplanned'))
+    _nfin = sum(1 for x in items if x.get('finishing')) - _nunp
     if _nfin:
         chips2 += _chip(-9, f'⏳ {_PREV3} ORDERS FINISHING ({_nfin})')
+    if _nunp:
+        chips2 += _chip(-10, f'🆕 NOT IN PLAN LIST ({_nunp})')
     # BY CATEGORY in the Director's five categories (pack type column), not
     # the old four — Flat and Stick Pack sachets run on different lines.
     _P5 = ['Bottle', 'Flat Sachet', 'Stick Pack Sachet', 'Ointment', 'External']
@@ -2863,16 +2899,16 @@ def _plan_block(view):
             pc_ = fi / pl * 100 if pl else 0
             return (f'<tr><td class="td-name" style="font-weight:700;color:{col}">{lbl}</td>'
                     f'<td class="td-num">{int(d.get("lines", 0))}</td>'
-                    f'<td class="td-num" style="font-weight:700">{n(pl)}</td>'
+                    f'<td class="td-num" style="font-weight:700">{n(pl) if pl else "—"}</td>'
                     f'<td class="td-num" style="color:{C_SEC}">{n(fi)}</td>'
                     f'<td class="td-num" style="color:{C_AMB}">{n(d.get("packed", 0))}</td>'
                     f'<td class="td-num" style="color:{C_ORG}">{n(d.get("dispatched", 0))}</td>'
                     f'<td style="min-width:120px"><div style="background:#ECEFF1;border-radius:4px;height:14px">'
                     f'<div style="width:{min(100, pc_):.0f}%;background:{col};height:14px;border-radius:4px"></div>'
-                    f'</div></td><td class="td-num" style="font-size:11px;color:#607D8B">{pc_:.0f}% filled</td></tr>')
-        _tot = {k: sum((_sp.get(g_) or {}).get(k, 0) for g_ in ('prev', 'new', 'extra'))
+                    f'</div></td><td class="td-num" style="font-size:11px;color:#607D8B">{f"{pc_:.0f}% filled" if pl else "no planned qty"}</td></tr>')
+        _tot = {k: sum((_sp.get(g_) or {}).get(k, 0) for g_ in ('prev', 'new', 'extra', 'fin', 'unp'))
                 for k in ('planned', 'filled', 'packed', 'dispatched')}
-        _tot['lines'] = sum(1 for x in items if not x.get('finishing'))
+        _tot['lines'] = len(items)
         split_table = (f'<div style="padding:4px 18px 12px">'
                        f'<div style="font-weight:700;color:{C_PRI};font-size:12px;margin-bottom:5px">'
                        f'{_prevm} LEFTOVER vs NEW {_thism} ORDERS</div>'
@@ -2885,7 +2921,11 @@ def _plan_block(view):
                        f'<tbody>{_srow(f"↩ {_prevm.title()} leftover", _sp["prev"], C_ORG)}'
                        f'{_srow(f"🆕 New {_thism.title()} orders", _sp["new"], C_SEC)}'
                        + (_srow("➕ Outside plan (added later)", _sp["extra"], "#4527A0")
-                          if (_sp.get("extra") or {}).get("planned") else "") +
+                          if (_sp.get("extra") or {}).get("planned") else "")
+                       + (_srow(f"⏳ {_prevm.title()} orders finishing", _sp["fin"], "#006064")
+                          if (_sp.get("fin") or {}).get("lines") else "")
+                       + (_srow("🆕 Not in plan list", _sp["unp"], "#AD1457")
+                          if (_sp.get("unp") or {}).get("lines") else "") +
                        f'{_srow("Total", _tot, C_PRI)}</tbody></table></div>')
     cat_table = split_table + (f'<div style="padding:4px 18px 12px">'
                  f'<div style="font-weight:700;color:{C_PRI};font-size:12px;margin-bottom:5px">'
@@ -4124,6 +4164,7 @@ except Exception:
 
 # Always stamp in Indian time — the cloud runner is UTC and confused the team
 from datetime import timezone as _tz, timedelta as _tdelta
+generated_epoch = int(datetime.now(_tz.utc).timestamp() * 1000)
 generated_at = datetime.now(_tz(_tdelta(hours=5, minutes=30))).strftime('%d %b %Y, %I:%M %p IST')
 
 
@@ -4298,6 +4339,20 @@ function planColClear(k) {
     var e = document.getElementById('pf-' + k + '-' + id); if (e) e.value = ''; });
   _planCol[k] = {}; _planApply(k);
 }
+// say how old the figures are — the page refreshes only while a build machine is
+// online, so a viewer must be able to see when it has not (12 Dec 2026)
+(function() {
+  var el = document.getElementById('fresh-strip'), ago = document.getElementById('fresh-ago'); if (!el) return;
+  function tick() {
+    var min = Math.max(0, Math.round((Date.now() - Number(el.getAttribute('data-built'))) / 60000));
+    var t = min < 60 ? min + ' min' : Math.floor(min / 60) + ' h' + (min < 600 && min % 60 ? ' ' + (min % 60) + ' min' : '');
+    if (ago) ago.textContent = '· ' + (min < 1 ? 'just now' : t + ' ago');
+    el.style.display = min >= 120 ? 'block' : 'none';
+    el.textContent = '⏳ These figures are ' + t + ' old. Entries made in the sheet since then will show after the next refresh.';
+  }
+  tick(); setInterval(tick, 60000);
+  document.addEventListener('visibilitychange', tick);
+})();
 // tell the viewer when a newer build was published (page republishes ~every 15 min)
 (function() {
   var tag = null;
@@ -4359,37 +4414,83 @@ def _dept_open_items():
             it['section'] = _section_of(ptype)
         items.append(it)
 
-    # 1. Batch Journey inconsistencies (activity in the last 90 days)
+    # Sheet rows behind each batch, so every item says exactly where to look.
+    _rows = {'fill': {}, 'pack': {}}
+    for _tab, _side, _qnames in (('➕ Filling Log', 'fill', ('Qty Filled',)),
+                                 ('➕ Packing Log', 'pack', ('Carton', 'Sleeve', 'Naked'))):
+        try:
+            _r = pd.read_excel(TEMPLATE, sheet_name=_tab, header=None, skiprows=3)
+            _h = [re.sub(r'[^a-z0-9]', '', str(x).lower()) for x in _r.iloc[0]]
+            _cb = next(i for i, x in enumerate(_h) if x.startswith('batchno'))
+            _cq = [i for i, x in enumerate(_h) if any(x.startswith(re.sub(r'[^a-z0-9]', '', q.lower())) for q in _qnames)]
+            for i in range(1, len(_r)):
+                _b = _r.iat[i, _cb]
+                if pd.isna(_b) or not str(_b).strip():
+                    continue
+                _q = sum(float(v) for v in (pd.to_numeric(str(_r.iat[i, c]).replace(',', ''), errors='coerce')
+                                            for c in _cq) if pd.notna(v))
+                if _q:
+                    _rows[_side].setdefault(_bkey(_b), []).append((i + 4, _q))
+        except Exception as _e:
+            print(f'  (scoreboard row index skipped for {_tab}: {_e})')
+    def _where(k, *sides):
+        """' — filling rows 1914 (25,000), 1920 (25,000)' (left out when too many to help)"""
+        bits = []
+        for sd in sides:
+            rw = _rows[sd].get(k) or []
+            if 0 < len(rw) <= 8:
+                bits.append(f"{'filling' if sd == 'fill' else 'packing'} row{'s' if len(rw) > 1 else ''} "
+                            + ', '.join(f'{r_} ({n(q_)})' for r_, q_ in rw))
+        return (' Look at ' + '; '.join(bits) + '.') if bits else ''
+
+    # 1. One item per batch. A batch that fails two checks (packed > filled AND
+    # more than the bulk can make) is ONE mistake, so it gets one line.
+    _yield = {w['key']: w for w in YIELD_WARNS}
     for e in BATCH_JOURNEY:
         k = _bkey(e['batch'])
-        kx = _re_bj.sub(r'[^A-Z0-9]', '', k)   # canonical form for the exclude set
-        if kx in _DEPT_EXCLUDE_KEYS or e['rank'] == 4 or e.get('auto_cleared'):
+        if k in _DEPT_EXCLUDE_KEYS or e['rank'] == 4 or e.get('auto_cleared'):
             continue
         if e['last'] and (today - e['last']).days > 90:
             continue
         f, p, d = e['filled'], e['packed'], e['dispatched']
-        prod = (e['product'] or e['batch'])[:32]
-        if e['rank'] == 0:
-            if f == 0 and p == 0 and d > 0:
-                add('Exports', f'disp-only:{k}',
-                    f"{prod} {e['batch']} — dispatched {int(d):,} but no filling/packing/RM record: "
-                    f"confirm the batch number printed on the goods")
-            elif f == 0:
-                add('Packing', f'never-filled:{k}',
-                    f"{prod} {e['batch']} — packed/dispatched but no filling entry", e.get('ptype'))
+        kid, pt = _bid(e['batch']), e.get('ptype')
+        head = f"{' '.join((e['product'] or '').split())[:34]} {e['batch']}"
+        w = _yield.pop(k, None)
+        if e['rank'] == 0 and f == 0:
+            if p == 0 and d == 0:
+                continue                  # only a row still being typed
+            if p == 0:
+                add('Exports', f'disp-only:{kid}',
+                    f"{head} — {n(d)} dispatched, but this batch number is in no other log. "
+                    f"Check the number printed on the goods and correct the dispatch row.")
             else:
-                add('Packing', f'disp-gt-fill:{k}',
-                    f"{prod} {e['batch']} — dispatched {int(d):,} vs filled {int(f):,}: filling entries missing", e.get('ptype'))
+                add('Packing', f'never-filled:{kid}',
+                    f"{head} — {n(max(p, d))} packed, no filling entry. Add its filling rows." + _where(k, 'pack'), pt)
+        elif w:
+            _cap = f / w['fv'] * w['rm'] if w['fv'] else (p / w['pv'] * w['rm'] if w['pv'] else 0)
+            _mix = len({x for x in (BATCH_PACK.get(k) or {}) if x}) > 1
+            _over = [x for x, v in (('filled', w['fv']), ('packed', w['pv'])) if v > w['rm'] * 1.05]
+            _overtxt = ' and '.join(f'{n({"filled": f, "packed": p}[x])} {x}' for x in _over)
+            _lim = '' if _mix or not _cap else f" — the batch can only make about {n(round(_cap, -2))}"
+            add('Packing', f"{'pack-gt-fill' if p > f + 500 else 'yield'}:{kid}",
+                f"{head} — {_overtxt}{_lim}. "
+                f"A row is entered twice or carries another batch's number{' or pack size' if _mix else ''}."
+                + _where(k, *[{'filled': 'fill', 'packed': 'pack'}[x] for x in _over]), pt)
+        elif e['rank'] == 0:
+            add('Packing', f'disp-gt-fill:{kid}',
+                f"{head} — {n(d)} dispatched, only {n(f)} filled: {n(d - f)} of filling is missing. "
+                f"Add the missing filling rows." + _where(k, 'fill'), pt)
         elif f > 0 and p > f + 500:
-            add('Packing', f'pack-gt-fill:{k}',
-                f"{prod} {e['batch']} — packed {int(p):,} vs filled {int(f):,}: "
-                f"filling short, or part of the packing belongs to another batch", e.get('ptype'))
-
-    # 2. Impossible physical yields (filled/packed volume exceeds the RM bulk)
-    for w in YIELD_WARNS:
-        add('Packing', f"yield:{w['batch']}",
-            f"{w['product']} — filled/packed volume is {w['ratio']:.1f}× the RM bulk: "
-            f"check the batch numbers on the filling/packing rows", _pt_by_key.get(_bkey(w['batch'])))
+            # a batch already filled to its full size cannot have "missing filling"
+            _pks = {x for x in (BATCH_PACK.get(k) or {}) if x}
+            _sz = (RM_INFO.get(k) or {}).get('size') or 0
+            _full = len(_pks) == 1 and _sz and f >= 0.985 * _sz * 1000 / next(iter(_pks))
+            add('Packing', f'pack-gt-fill:{kid}',
+                f"{head} — {n(p)} packed, " + (
+                    f"but the whole batch made {n(f)}: {n(p - f)} too many. A packing row carries another "
+                    f"batch's number or is entered twice." + _where(k, 'pack') if _full else
+                    f"only {n(f)} filled: {n(p - f)} of filling is missing, or a packing row has the wrong "
+                    f"batch number." + _where(k, 'fill', 'pack')), pt)
 
     # 3. Raw-row scans on the entry sheet (row numbers are live sheet rows).
     # Columns are resolved from the HEADER ROW by canonical name, never by
@@ -4464,7 +4565,11 @@ def _dept_open_items():
     # against an existing batch to fix a quantity problem) — RE-131349, MUCE-196,
     # EL-2517 etc. were all this, not copy errors. A genuinely wrong copied
     # number surfaces through the production-log ⚠ CHECK instead.
-    try:   # Production: blank batch, or ⚠ CHECK (batch has no RM row)
+    _norm, _prodkeys = {}, set()
+    def _num(v):
+        x = pd.to_numeric(str(v).replace(',', ''), errors='coerce')
+        return 0.0 if pd.isna(x) else float(x)
+    try:   # Production: blank batch, or a batch with no RM row
         r = _raw('➕ Production Log')
         cd, cp = _col(r, 'Date'), _col(r, 'Product Name')
         cb, cq, cc = _col(r, 'Batch No'), _col(r, 'Batch Size'), _col(r, 'CHECK')
@@ -4475,13 +4580,48 @@ def _dept_open_items():
             chk = _s(r.iat[i, cc]) if cc is not None else ''
             if prod and qty and bat in ('', '-'):
                 add('Production', f'prod-blank-batch:r{i+4}',
-                    f"Production Log row {i+4} — {prod[:32]} ({qty}): batch number is blank")
-            elif bat and chk.startswith('⚠'):
-                add('Production', f'prod-no-rm:r{i+4}',
-                    f"Production Log row {i+4} — {prod[:32]} batch {bat}: no matching RM row — "
-                    f"check the batch number against the BMR")
+                    f"{' '.join(prod.split())[:38]} ({qty}) — Production row {i+4}: batch number is blank. Enter it from the BMR.")
+            elif bat and _bkey(bat) not in RM_INFO and not _is_today(r.iat[i, cd]):      # (not the sheet's ⚠ CHECK —
+                _pd = pd.to_datetime(r.iat[i, cd], dayfirst=True, errors='coerce')   # that one trips on hyphens)
+                _m = _norm.setdefault(_bkey(bat), {'bat': bat, 'prod': ' '.join(prod.split()), 'rows': [],
+                                                   'date': _pd.date() if pd.notna(_pd) else None, 'size': _num(qty)})
+                _m['rows'].append(i + 4)
+            if bat:
+                _prodkeys.add(_bkey(bat))
     except Exception as _e:
         print(f'  (scoreboard Production scan skipped: {_e})')
+    # The store's row is missing, OR the store dispensed it under another number.
+    # An unused store batch of the same product decides which: if there is one,
+    # Production compares the two numbers; if not, the Stores owe the row. (Until
+    # 12 Dec 2026 all of these sat under Production while Stores read "all clear".)
+    _pn = lambda x: re.sub(r'(flavou?r|suspension|syrup|sachet)', '', _canon(x))
+    for k, m in _norm.items():
+        rows_ = f"Production row{'s' if len(m['rows']) > 1 else ''} {', '.join(map(str, m['rows']))}"
+        cand = [(kk, v) for kk, v in RM_INFO.items()
+                if v.get('date') and m['date'] and 0 <= (m['date'] - v['date']).days <= 45
+                and kk not in _prodkeys and kk not in FILL_DATES and kk not in PACK_DATES
+                and _pn(v.get('product')) == _pn(m['prod'])
+                and (not m['size'] or not v.get('size') or abs(v['size'] - m['size']) <= 0.05 * m['size'])]
+        if len(cand) == 1:
+            v = cand[0][1]
+            add('Production', f"no-rm:{_bid(m['bat'])}",
+                f"{m['prod'][:38]} — {rows_} say{'s' if len(m['rows']) == 1 else ''} batch {m['bat']}, but the store "
+                f"dispensed it as {v.get('batch') or cand[0][0]} on {v['date']:%d %b}. Check the number printed on the "
+                f"goods and correct whichever is wrong.")
+        else:
+            add('Stores', f"no-rm:{_bid(m['bat'])}",
+                f"{m['prod'][:38]} batch {m['bat']} — made on {m['date']:%d %b}" .replace('made on NaT', 'made')
+                + (f" ({n(m['size'])} L/Kg)" if m['size'] else '')
+                + f", but there is no dispensing entry. Add its row in the RM Dispensing Log. ({rows_})")
+    # Filled under a number that neither the store nor Production has ever used.
+    for e in BATCH_JOURNEY:
+        k = _bkey(e['batch']); fd = FILL_DATES.get(k)
+        if (e['filled'] > 0 and fd and (today - fd['first']).days <= 45 and k not in RM_INFO
+                and k not in _prodkeys and k not in OPENING_STOCK and k not in _DEPT_EXCLUDE_KEYS):
+            add('Packing', f"no-such-batch:{_bid(e['batch'])}",
+                f"{' '.join((e['product'] or '').split())[:34]} {e['batch']} — {n(e['filled'])} filled under a batch number "
+                f"that is in neither the store's log nor the Production Log. Correct the batch number, or tell Stores to "
+                f"add the batch if it is real." + _where(k, 'fill', 'pack'), e.get('ptype'))
     try:   # Packing half rows: product entered, batch or every qty column blank
         r = _raw('➕ Packing Log')
         cd, cp, cb = _col(r, 'Date'), _col(r, 'Product Name'), _col(r, 'Batch No')
@@ -4502,7 +4642,7 @@ def _dept_open_items():
                 what = ('batch and quantity are blank' if not bat and not has_qty
                         else 'batch number is blank' if not bat else 'no quantity entered')
                 add('Packing', f'pack-half-row:r{i+4}',
-                    f"Packing Log row {i+4} — {prod[:32]}: {what} — complete the row or delete it",
+                    f"{' '.join(prod.split())[:34]} — packing row {i+4}: {what}. Complete the row or delete it.",
                     _s(r.iat[i, cpt]) if cpt is not None else None)
     except Exception as _e:
         print(f'  (scoreboard Packing scan skipped: {_e})')
@@ -4510,18 +4650,22 @@ def _dept_open_items():
         r = _raw('➕ Filling Log')
         cd, cp = _col(r, 'Date'), _col(r, 'Product Name')
         cq, cb = _col(r, 'Qty Filled'), _col(r, 'Batch No')
-        cpt = _col(r, 'Product Type')
+        cpt = _col(r, 'Product Type'); cfr = _col(r, 'Remarks')
         for i in range(1, len(r)):
             if not _recent(r.iat[i, cd]):
                 continue
             if _is_today(r.iat[i, cd]):
                 continue   # today's row: the shift is still running
             prod, qty, bat = _s(r.iat[i, cp]), _s(r.iat[i, cq]), _s(r.iat[i, cb])
-            if prod and (not bat or not qty):
-                what = ('batch and quantity are blank' if not bat and not qty
+            if cfr is not None and 'zeroed' in _s(r.iat[i, cfr]).lower():
+                continue   # duplicate row set to 0 on purpose — the remark says why
+            _badq = qty and pd.isna(pd.to_numeric(qty.replace(',', ''), errors='coerce'))
+            if prod and (not bat or not qty or _badq):
+                what = (f'the quantity cell says "{qty}", which is not a number' if _badq
+                        else 'batch and quantity are blank' if not bat and not qty
                         else 'batch number is blank' if not bat else 'no quantity entered')
                 add('Packing', f'fill-half-row:r{i+4}',
-                    f"Filling Log row {i+4} — {prod[:32]}: {what} — complete the row or delete it",
+                    f"{' '.join(prod.split())[:34]} — filling row {i+4}: {what}. Complete the row or delete it.",
                     _s(r.iat[i, cpt]) if cpt is not None else None)
     except Exception as _e:
         print(f'  (scoreboard Filling scan skipped: {_e})')
@@ -4627,7 +4771,7 @@ def dept_scoreboard_html():
                           + ''.join(_li(it) for it in srt) + '</ul></div>')
     total = len(DEPT_OPEN_ITEMS)
     note = ('<div style="font-size:11px;color:#607D8B;padding:0 18px 12px">An item clears from this board '
-            'automatically within 15 minutes of the correction in the entry sheet. Each team also gets a '
+            'by itself at the next refresh after the entry sheet is corrected. Each team also gets a '
             'Monday morning reminder email while it has open items.</div>')
     body = (f'<div class="tile-row">{tiles}</div>'
             + (f'<details style="padding:0 0 6px"><summary style="cursor:pointer;font-size:12px;font-weight:700;'
@@ -4819,17 +4963,18 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {{
 <body>
 {('<details style="background:#c62828;color:#fff;padding:10px 18px;font-size:14px">'
   '<summary style="cursor:pointer;font-weight:700">⚠️ ' + str(len(SELF_CHECK_WARNS)) + ' data check'
-  + ('s' if len(SELF_CHECK_WARNS) != 1 else '') + ' need fixing — some figures may be off until then '
+  + ('s need' if len(SELF_CHECK_WARNS) != 1 else ' needs') + ' fixing — some figures may be off until then '
   '<span style="font-weight:400;opacity:.85">(tap for details)</span></summary>'
   '<div style="margin-top:8px;font-weight:500;line-height:1.5">'
   + '<br>'.join('&bull; ' + w for w in SELF_CHECK_WARNS) + '</div></details>') if SELF_CHECK_WARNS else ''}
+<div id="fresh-strip" data-built="{generated_epoch}" style="display:none;background:#FFF3E0;color:#BF360C;padding:9px 18px;font-size:13px;font-weight:600;border-bottom:1px solid #FFCC80"></div>
 <!-- HEADER -->
 <div class="header">
   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
     {f'<img src="{LOGO_URI}" alt="Enicar Pharmaceuticals" style="height:52px;width:auto;background:#fff;border-radius:8px;padding:4px 8px">' if LOGO_URI else ''}
     <div>
       <h1>ENICAR</h1>
-      <div class="header-sub">PRODUCTION DASHBOARD &nbsp;|&nbsp; Last updated {generated_at}</div>
+      <div class="header-sub">PRODUCTION DASHBOARD &nbsp;|&nbsp; Last updated {generated_at} <span id="fresh-ago"></span></div>
     </div>
   </div>
 </div>
@@ -5058,7 +5203,7 @@ in this viewer) — the numbers below show {_glance_month_label}.</div></noscrip
 <div class="footer">
   Generated by Enicar Dashboard Generator &nbsp;|&nbsp; {generated_at}<br>
   Data source: Enicar_Dashboard_Template.xlsx &nbsp;|&nbsp;
-  Updates automatically every 15 minutes from the live production sheet &nbsp;|&nbsp;
+  Refreshes from the live production sheet about every 15 minutes while the office computer is online, less often otherwise &nbsp;|&nbsp;
   <a href="https://raw.githubusercontent.com/EnicarPharmaceuticals/enicar-dashboard/main/archive/enicar_latest.json"
      style="color:#00695C;font-weight:700">⬇ Full data (JSON)</a> — daily snapshots archived since 04 Aug 2026
 </div>
@@ -5788,6 +5933,7 @@ function _planApply(k) {{
       show = src ? (src === 'prev' || src === 'both') : (mon === 'JUL' || mon === 'JUN'); }}
     else if (p === -8) show = (tr.getAttribute('data-src') === 'extra');
     else if (p === -9) show = (tr.getAttribute('data-src') === 'fin');
+    else if (p === -10) show = (tr.getAttribute('data-src') === 'unp');
     if (show && typeof _planColPass === 'function') show = _planColPass(k, tr);
     const det = tr.nextElementSibling;
     if (show && st.q) {{
