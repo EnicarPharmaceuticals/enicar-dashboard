@@ -201,6 +201,8 @@
   "6329C85001|product|polybionactive150ml|polybionactive": "2026-12-12",
   "6330C85001|party|proctergamblehealthlimited|proctergamblehealthlimitedllu": "2026-12-12",
   "6330C85001|product|polybionactive150ml|polybionactive": "2026-12-12",
+  "6330C85002|party|proctergamblehealthlimited|proctergamblehealthlimitedllu": "2026-12-12",
+  "6330C85002|product|polybionactive150ml|polybionactive": "2026-12-12",
   "650007|product|polygelsuspension|polygelsuspensionsachet": "2026-12-11",
   "6560010|party|shalinahealthcarepvtltd|shalinalaboratoriespvtltd": "2026-12-12",
   "66240|party|bc|uf": "2026-12-11",
@@ -254,6 +256,7 @@
   "EF021|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-12",
   "EF022|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-12",
   "EF023|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-12",
+  "EF024|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-12",
   "EF025|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-11",
   "EF026|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-12",
   "EF027|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-12",
@@ -301,15 +304,17 @@
   "EL-2549|party|ipchealthcarepvtltd|ipchealthcare": "2026-12-11",
   "EL-2550|party|ipchealthcarepvtltd|ipchealthcare": "2026-12-11",
   "EL-2551|party|workcellsolutionsprivatelimited|workcellsolution": "2026-12-10",
-  "EL-2556|product|aurominsyrup|aurofersyrup": "2026-12-11",
   "EL-2571|party|workcellsolutionsprivatelimited|blissgvspharmaltdp2p": "2026-12-10",
+  "EL-2571|party|workcellsolutionsprivatelimited|workcellsolution": "2026-12-12",
   "EL-2572|party|workcellsolutionsprivatelimited|workcellsolution": "2026-12-11",
   "EL-2572|product|aidkofdxplus|aidkofdx": "2026-12-11",
-  "EL-2592|party|leefordhealthcarelimited|ronakeximpvtltd": "2026-12-12",
   "EL-2599|party|sydlerremediespvtltd|enicarpharmaceuticalpvtltd": "2026-12-12",
+  "EL-2599|product|zincsulphateoralsolutionip20mg5ml|zincsulphateoralsolution": "2026-12-12",
   "EL-2599|product|zincsulphateoralsolutionip20mg5ml|zincsyrup": "2026-12-12",
   "EL-2600|party|sydlerremediespvtltd|enicarpharmaceuticalpvtltd": "2026-12-12",
+  "EL-2600|product|zincsulphateoralsolutionip20mg5ml|zincsulphateoralsolution": "2026-12-12",
   "EL-2600|product|zincsulphateoralsolutionip20mg5ml|zincsyrup": "2026-12-12",
+  "EL-2608|party|reliancepharmaexportspvtltd|enicarpharmaceuticalpvtltd": "2026-12-12",
   "EO-4040|product|selfcarehyzolointment|hyzolointment": "2026-12-12",
   "EPT006|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-11",
   "EPT007|party|blissgvspharmaltdll|blissgvspharmaltdp2p": "2026-12-10",
@@ -366,7 +371,7 @@
   "GE05295|party|galaxypharmaceuticalsltd|galaxypharma": "2026-12-11",
   "GE06048|party|galaxypharmaceuticalsltd|galaxypharma": "2026-12-11",
   "GE08291|party|galaxypharmaceuticalsltd|galaxypharma": "2026-12-11",
-  "GE21323|product|mzcalplus|mzcalplussuspension": "2026-12-11",
+  "GE21323|product|mzcalplussuspension|mzcalplus": "2026-12-12",
   "GE22292|party|galaxypharmaceuticalsltd|galaxypharma": "2026-12-11",
   "GE24298|party|galaxypharma|galaxypharmaceuticalsltd": "2026-12-10",
   "GE29296|party|galaxypharmaceuticalsltd|galaxypharma": "2026-12-11",
@@ -396,11 +401,13 @@
   "LH-7826|product|feraminoplus|feraminoplussyrup": "2026-12-10",
   "MIO-008|party|mvcpharmaceuticalsp2p|mvc": "2026-12-10",
   "O6009|product|oxcorilexpectorant|oxcoril": "2026-12-10",
+  "R-20237|party|ripharmalaboratoriesltd|rishabhimpex": "2026-12-12",
   "RE-011329|product|ronfitcolddfevercoldcoughsyrupsachetronaklic|ronfitcolddfevercoldcoughsyrup": "2026-12-10",
   "RE-021330|product|ronfitcolddfevercoldcoughsyrupsachetronaklic|ronfitcolddfevercoldcoughsyrup": "2026-12-10",
   "RE-031331|product|ronfitcolddfevercoldcoughsyrupsachetronaklic|ronfitcolddfevercoldcoughsyrup": "2026-12-10",
   "RE-041345|product|ronametrosuspension|ronametrosuspension125mg": "2026-12-11",
   "RE-071342|product|cotrironakenicarlicense|cotrironak": "2026-12-11",
+  "RE-171353|product|redsunjellyblackberryflavour|redsunjellyblackberry": "2026-12-12",
   "RE-221358|product|redsunjellygrapesflavour|redsunjellygingerflavour": "2026-12-10",
   "RE-291365|product|redsunjellyguavaflavour|edsunjellyguavaflavour": "2026-12-10",
   "RE-941314|product|roxacidmintflavourenicarlicense|roxacidmintflavour": "2026-12-10",
@@ -492,6 +499,13 @@
   "SL05430|party|socomedpharmapvtltdllu|socomedpharmapvtltd": "2026-12-11",
   "SL05430|party|socomedpharmapvtltdllu|uniquepharma": "2026-12-12",
   "SL05431|party|socomedpharmapvtltdllu|socomedpharmapvtltd": "2026-12-10",
+  "SL05432|party|socomedpharmapvtltdllu|socomedpharmapvtltd": "2026-12-12",
+  "SL05433|party|socomedpharmapvtltdllu|socomedpharmapvtltd": "2026-12-12",
+  "SL05434|party|socomedpharmapvtltdllu|socomedpharmapvtltd": "2026-12-12",
+  "SL05435|party|socomedpharmapvtltdllu|socomedpharmapvtltd": "2026-12-12",
+  "SL05436|party|socomedpharmapvtltdllu|socomedpharmapvtltd": "2026-12-12",
+  "SL05437|party|socomedpharmapvtltdllu|socomedpharmapvtltd": "2026-12-12",
+  "SL05438|party|socomedpharmapvtltdllu|socomedpharmapvtltd": "2026-12-12",
   "SL05439|party|socomedpharmapvtltdllu|socomedpharmapvtltd": "2026-12-11",
   "SL05439|party|socomedpharmapvtltdllu|socomedpharmapvtltdpvtltd": "2026-12-11",
   "T16001|product|ibuprofenoralsuspensionbp100mg5mlumedica|ibuprofenoralsusp": "2026-12-10",
@@ -647,6 +661,14 @@
       "date": "2026-12-11",
       "product": "Carbostyn 2%",
       "qty": 2020.0,
+      "stage": "RM dispensed"
+    },
+    "R-21238": {
+      "batch": "R-21238",
+      "company": "RIPHARMA LABORATORIES LTD",
+      "date": "2026-12-12",
+      "product": "Carbostyn 5%",
+      "qty": 1820.0,
       "stage": "RM dispensed"
     },
     "RE-011441": {
@@ -1415,7 +1437,7 @@
         "priority": "2",
         "product": "Paramine Syrup",
         "status": "",
-        "units": 15000.0
+        "units": 25250.0
       },
       "povidone|blissgvspharmaltdp2p|125ml": {
         "batch": "",
@@ -1869,6 +1891,6 @@
       }
     },
     "source": "sheet tab \"DEC PLAN\"",
-    "ts": "2026-12-09T15:32:12"
+    "ts": "2026-12-12T20:10:49"
   }
 }
