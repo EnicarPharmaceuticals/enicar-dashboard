@@ -251,6 +251,13 @@
    "section": "Pouch",
    "first_seen": "2026-12-13",
    "last_seen": "2026-12-13"
+  },
+  "fill-half-row:r1935": {
+   "team": "Packing",
+   "desc": "COSOME® COUGH SYRUP — filling row 1935: the quantity cell says \"6345c85001\", which is not a number. Complete the row or delete it.",
+   "section": "Bottle & External lines",
+   "first_seen": "2026-12-13",
+   "last_seen": "2026-12-13"
   }
  },
  "updated": "2026-12-13"
