@@ -4,268 +4,240 @@
    "team": "Packing",
    "desc": "Ornid Ox susp. — packing row 1059: no quantity entered. Complete the row or delete it.",
    "first_seen": "2026-10-27",
-   "last_seen": "2026-12-15",
+   "last_seen": "2026-12-16",
    "section": "Bottle & External lines"
   },
   "disp-gt-fill:EL-2524": {
    "team": "Packing",
    "desc": "Bricovit Forte EL-2524 — 28,000 dispatched, only 27,000 filled: 1,000 of filling is missing. Add the missing filling rows. Look at filling rows 1376 (9,000), 1378 (8,000), 1390 (5,000), 1393 (5,000).",
    "first_seen": "2026-11-03",
-   "last_seen": "2026-12-15",
-   "section": "Bottle & External lines"
-  },
-  "pack-half-row:r1760": {
-   "team": "Packing",
-   "desc": "Funbact — packing row 1760: batch and quantity are blank. Complete the row or delete it.",
-   "first_seen": "2026-11-07",
-   "last_seen": "2026-12-15",
+   "last_seen": "2026-12-16",
    "section": "Bottle & External lines"
   },
   "disp-gt-fill:FA086": {
    "team": "Packing",
    "desc": "Funbact FA086 — 12,000 dispatched, only 5,000 filled: 7,000 of filling is missing. Add the missing filling rows. Look at filling row 1369 (5,000).",
    "first_seen": "2026-11-07",
-   "last_seen": "2026-12-15",
+   "last_seen": "2026-12-16",
    "section": "Bottle & External lines"
   },
   "never-filled:FA091": {
    "team": "Packing",
-   "desc": "Funbact FA091 — 6,035 packed, no filling entry. Add its filling rows. Look at packing rows 1882 (4,500), 1892 (1,535).",
+   "desc": "Funbact FA091 — 6,035 packed, no filling entry. Add its filling rows. Look at packing rows 1883 (4,500), 1893 (1,535).",
    "first_seen": "2026-11-25",
-   "last_seen": "2026-12-15",
+   "last_seen": "2026-12-16",
    "section": "Bottle & External lines"
   },
   "disp-gt-fill:FA090": {
    "team": "Packing",
    "desc": "Funbact FA090 — 6,000 dispatched, only 4,900 filled: 1,100 of filling is missing. Add the missing filling rows. Look at filling rows 1427 (2,450), 1444 (2,450).",
    "first_seen": "2026-11-28",
-   "last_seen": "2026-12-15",
-   "section": "Bottle & External lines"
-  },
-  "disp-gt-fill:GE17311": {
-   "team": "Packing",
-   "desc": "Nilworm Suspension GE17311 — 2,70,000 dispatched, only 2,53,000 filled: 17,000 of filling is missing. Add the missing filling rows. Look at filling rows 1723 (26,000), 1736 (59,000), 1740 (61,000), 1744 (20,000), 1753 (40,000), 1764 (47,000).",
-   "first_seen": "2026-12-03",
-   "last_seen": "2026-12-15",
+   "last_seen": "2026-12-16",
    "section": "Bottle & External lines"
   },
   "pack-gt-fill:FA095": {
    "team": "Packing",
-   "desc": "Funbact FA095 — 4,825 packed — the batch can only make about 2,400. A row is entered twice or carries another batch's number. Look at packing rows 1740 (2,420), 1910 (2,405).",
+   "desc": "Funbact FA095 — 4,825 packed — the batch can only make about 2,400. A row is entered twice or carries another batch's number. Look at packing rows 1740 (2,420), 1911 (2,405).",
    "first_seen": "2026-12-04",
-   "last_seen": "2026-12-15",
-   "section": "Bottle & External lines"
-  },
-  "disp-gt-fill:RE-271363": {
-   "team": "Packing",
-   "desc": "REDSUN JELLY (Vanilla Flavour) RE-271363 — 78,000 dispatched, only 12,000 filled: 66,000 of filling is missing. Add the missing filling rows. Look at filling row 1664 (12,000).",
-   "first_seen": "2026-12-05",
-   "last_seen": "2026-12-15",
-   "section": "Pouch"
-  },
-  "yield:6560016": {
-   "team": "Packing",
-   "desc": "Polygel Suspension 6560016 — 40,992 packed. A row is entered twice or carries another batch's number or pack size. Look at packing rows 1935 (8,160), 2005 (8,280), 2028 (5,940), 2040 (18,612).",
-   "first_seen": "2026-12-06",
-   "last_seen": "2026-12-15",
+   "last_seen": "2026-12-16",
    "section": "Bottle & External lines"
   },
   "pack-gt-fill:GSE009": {
    "team": "Packing",
-   "desc": "Gudapet GSE009 — 21,125 packed — the batch can only make about 15,000. A row is entered twice or carries another batch's number. Look at packing rows 2042 (9,000), 2054 (12,125).",
+   "desc": "Gudapet GSE009 — 21,125 packed — the batch can only make about 15,000. A row is entered twice or carries another batch's number. Look at packing rows 2043 (9,000), 2055 (12,125).",
    "section": "Bottle & External lines",
    "first_seen": "2026-12-09",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "never-filled:FA116": {
    "team": "Packing",
-   "desc": "Funbact FA116 — 605 packed, no filling entry. Add its filling rows. Look at packing row 2071 (605).",
+   "desc": "Funbact FA116 — 605 packed, no filling entry. Add its filling rows. Look at packing row 2072 (605).",
    "section": "Bottle & External lines",
    "first_seen": "2026-12-10",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "no-rm:GE21323": {
    "team": "Stores",
    "desc": "MZ-CAL PLUS SUSPENSION batch GE21323 — RM Dispensing row 1062 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-11-22",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "no-rm:ALE-156": {
    "team": "Stores",
    "desc": "Alaize batch ALE-156 — RM Dispensing row 1063 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-12-01",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "no-rm:GE14319": {
    "team": "Stores",
    "desc": "EMITOSS batch GE14319 — RM Dispensing row 1064 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-12-01",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "no-rm:ALE-157": {
    "team": "Stores",
    "desc": "Alaize batch ALE-157 — RM Dispensing row 1065 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-12-01",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "no-rm:RE-171353": {
    "team": "Stores",
    "desc": "Redsun Jelly (Blackberry Flavour) batch RE-171353 — RM Dispensing row 1066 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-12-02",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "no-rm:RE-761412": {
    "team": "Production",
-   "desc": "Redsun Jelly (Dragon Fruit Flavour) — Production rows 566, 568 say batch RE-761412, but the store dispensed it as RE-341370 on 03 Dec. Check the number printed on the goods and correct whichever is wrong.",
+   "desc": "Redsun Jelly (Dragon Fruit Flavour) — Production rows 568, 570 say batch RE-761412, but the store dispensed it as RE-341370 on 03 Dec. Check the number printed on the goods and correct whichever is wrong.",
    "section": null,
    "first_seen": "2026-12-11",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "disp-gt-pack:GP-203872": {
    "team": "Packing",
-   "desc": "Sudin-Ex Expectorant GP-203872 — 32,928 dispatched, only 16,460 packed: 16,468 of packing is missing. Add the missing packing rows. Look at packing rows 1985 (6,600), 2003 (9,860).",
+   "desc": "Sudin-Ex Expectorant GP-203872 — 32,928 dispatched, only 16,460 packed: 16,468 of packing is missing. Add the missing packing rows. Look at packing rows 1986 (6,600), 2004 (9,860).",
    "section": "Bottle & External lines",
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-15"
-  },
-  "pack-gt-fill:GE18335": {
-   "team": "Packing",
-   "desc": "Nilworm Suspension GE18335 — 2,78,800 packed, only 2,53,000 filled: 25,800 of filling is missing, or a packing row has the wrong batch number. Look at filling rows 1754 (2,000), 1767 (57,000), 1771 (58,000), 1787 (42,000), 1789 (57,000), 1800 (37,000); packing rows 1934 (36,800), 1936 (49,200), 1940 (6,400), 1941 (19,600), 1946 (24,000), 1947 (28,800), 1950 (59,000), 1951 (55,000).",
-   "section": "Bottle & External lines",
-   "first_seen": "2026-12-12",
-   "last_seen": "2026-12-15"
-  },
-  "disp-gt-pack:T16004": {
-   "team": "Packing",
-   "desc": "Albendazole Suspension 400 mg/10 m T16004 — 2,25,500 dispatched, only 1,51,000 packed: 74,500 of packing is missing. Add the missing packing rows. Look at packing rows 1616 (6,000), 1631 (39,000), 1651 (32,500), 1691 (40,000), 1752 (33,500).",
-   "section": "Bottle & External lines",
-   "first_seen": "2026-12-12",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "disp-gt-pack:6317C85001": {
    "team": "Packing",
-   "desc": "POLYBION ACTIVE 300 ML 6317C85001 — 16,325 dispatched, only 15,500 packed: 825 of packing is missing. Add the missing packing rows. Look at packing rows 1804 (10,000), 1814 (5,500).",
+   "desc": "POLYBION ACTIVE 300 ML 6317C85001 — 16,325 dispatched, only 15,500 packed: 825 of packing is missing. Add the missing packing rows. Look at packing rows 1805 (10,000), 1815 (5,500).",
    "section": "Bottle & External lines",
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "disp-gt-pack:EL-2567": {
    "team": "Packing",
    "desc": "SUPADAY SYRUP EL-2567 — 7,950 dispatched, only 7,500 packed: 450 of packing is missing. Add the missing packing rows. Look at packing row 1721 (7,500).",
    "section": "Bottle & External lines",
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-15"
-  },
-  "disp-gt-pack:RE-111347": {
-   "team": "Packing",
-   "desc": "Redsun Jelly (Cola Flavour) RE-111347 — 83,800 dispatched, only 28,880 packed: 54,920 of packing is missing. Add the missing packing rows. Look at packing row 1520 (28,880).",
-   "section": "Pouch",
-   "first_seen": "2026-12-12",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "disp-gt-pack:26CH0081": {
    "team": "Packing",
    "desc": "Viscid 26CH0081 — 98,400 dispatched, only 72,000 packed: 26,400 of packing is missing. Add the missing packing rows. Look at packing row 1657 (72,000).",
    "section": "Pouch",
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "disp-gt-pack:26CH0082": {
    "team": "Packing",
    "desc": "Viscid 26CH0082 — 99,000 dispatched, only 88,200 packed: 10,800 of packing is missing. Add the missing packing rows. Look at packing row 1668 (88,200).",
    "section": "Pouch",
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "disp-gt-pack:EL-2482": {
    "team": "Packing",
    "desc": "Malegra Oral Jelly EL-2482 — 3,00,000 dispatched, only 2,83,500 packed: 16,500 of packing is missing. Add the missing packing rows.",
    "section": "Pouch",
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-15"
-  },
-  "disp-gt-pack:EL-2493": {
-   "team": "Packing",
-   "desc": "Malegra Oral Jelly EL-2493 — 2,07,000 dispatched, only 1,95,000 packed: 12,000 of packing is missing. Add the missing packing rows. Look at packing rows 1241 (19,500), 1247 (69,000), 1259 (1,06,500).",
-   "section": "Pouch",
-   "first_seen": "2026-12-12",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "no-rm:6323C85001": {
    "team": "Stores",
    "desc": "POLYBION LC 400 ML batch 6323C85001 — RM Dispensing row 1067 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "disp-gt-fill:EL-2600": {
    "team": "Packing",
-   "desc": "Zinc Sulphate Oral Solution IP 20m EL-2600 — 51,120 dispatched, only 27,000 filled: 24,120 of filling is missing. Add the missing filling rows. Look at filling rows 1925 (10,000), 1934 (17,000).",
+   "desc": "Zinc Sulphate Oral Solution IP 20m EL-2600 — 51,120 dispatched, only 27,000 filled: 24,120 of filling is missing. Add the missing filling rows. Look at filling rows 1926 (10,000), 1935 (17,000).",
    "section": "Bottle & External lines",
    "first_seen": "2026-12-13",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "disp-gt-fill:6560015": {
    "team": "Packing",
-   "desc": "Polygel Suspension 6560015 — 40,920 dispatched, only 25,000 filled: 15,920 of filling is missing. Add the missing filling rows. Look at filling rows 1766 (12,500), 1772 (12,500).",
+   "desc": "Polygel Suspension 6560015 — 40,920 dispatched, only 25,000 filled: 15,920 of filling is missing. Add the missing filling rows. Look at filling rows 1767 (12,500), 1773 (12,500).",
    "section": "Bottle & External lines",
    "first_seen": "2026-12-13",
-   "last_seen": "2026-12-15"
-  },
-  "pack-gt-fill:26CH0109": {
-   "team": "Packing",
-   "desc": "Viscid 26CH0109 — 98,400 packed, only 57,700 filled: 40,700 of filling is missing, or a packing row has the wrong batch number. Look at filling rows 1883 (14,700), 1895 (43,000); packing rows 2094 (24,000), 2117 (39,000), 2130 (35,400).",
-   "section": "Pouch",
-   "first_seen": "2026-12-13",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "never-filled:6345C85001": {
    "team": "Packing",
-   "desc": "COSOME® COUGH SYRUP 6345C85001 — 44,600 packed, no filling entry. Add its filling rows. Look at packing rows 2125 (5,000), 2129 (39,600).",
+   "desc": "COSOME® COUGH SYRUP 6345C85001 — 49,500 packed, no filling entry. Add its filling rows. Look at packing rows 2126 (5,000), 2130 (39,600), 2140 (4,900).",
    "section": "Bottle & External lines",
    "first_seen": "2026-12-13",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "pack-gt-fill:EF028": {
    "team": "Packing",
-   "desc": "Funbact-A EF028 — 77,840 packed — the batch can only make about 66,700. A row is entered twice or carries another batch's number. Look at packing rows 1862 (45,000), 1884 (11,240), 1923 (7,000), 1932 (14,600).",
+   "desc": "Funbact-A EF028 — 77,840 packed — the batch can only make about 66,700. A row is entered twice or carries another batch's number. Look at packing rows 1863 (45,000), 1885 (11,240), 1924 (7,000), 1933 (14,600).",
    "section": "Ointment",
    "first_seen": "2026-12-14",
-   "last_seen": "2026-12-15"
-  },
-  "fill-half-row:r1935": {
-   "team": "Packing",
-   "desc": "COSOME® COUGH SYRUP — filling row 1935: the quantity cell says \"6345c85001\", which is not a number. Complete the row or delete it.",
-   "section": "Bottle & External lines",
-   "first_seen": "2026-12-14",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "never-filled:RE-411371": {
    "team": "Packing",
-   "desc": "Redsun Jelly (Melon Flavour) RE-411371 — 55,000 packed, no filling entry. Add its filling rows. Look at packing row 2137 (55,000).",
+   "desc": "Redsun Jelly (Melon Flavour) RE-411371 — 55,000 packed, no filling entry. Add its filling rows. Look at packing row 2138 (55,000).",
    "section": "Bottle & External lines",
    "first_seen": "2026-12-15",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "disp-only:U-186": {
    "team": "Exports",
    "desc": "Gavinique U-186 — 1,49,040 dispatched, but this batch number is in no other log. Check the number printed on the goods and correct the dispatch row.",
    "section": null,
    "first_seen": "2026-12-15",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
   },
   "po-missing:2026-12": {
    "team": "Exports",
-   "desc": "11 of 68 dispatch rows this month have no PO number — enter the PO with each dispatch entry",
+   "desc": "11 of 79 dispatch rows this month have no PO number — enter the PO with each dispatch entry",
    "section": null,
    "first_seen": "2026-12-15",
-   "last_seen": "2026-12-15"
+   "last_seen": "2026-12-16"
+  },
+  "prod-blank-batch:r599": {
+   "team": "Production",
+   "desc": "POLYBION ACTIVE 150 ML (5000) — Production row 599: batch number is blank. Enter it from the BMR.",
+   "section": null,
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-16"
+  },
+  "prod-blank-batch:r600": {
+   "team": "Production",
+   "desc": "POLYBION ACTIVE 300 ML (5000) — Production row 600: batch number is blank. Enter it from the BMR.",
+   "section": null,
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-16"
+  },
+  "pack-half-row:r1761": {
+   "team": "Packing",
+   "desc": "Funbact — packing row 1761: batch and quantity are blank. Complete the row or delete it.",
+   "section": "Bottle & External lines",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-16"
+  },
+  "fill-half-row:r1936": {
+   "team": "Packing",
+   "desc": "COSOME® COUGH SYRUP — filling row 1936: the quantity cell says \"6345c85001\", which is not a number. Complete the row or delete it.",
+   "section": "Bottle & External lines",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-16"
+  },
+  "disp-gt-fill:26CH0109": {
+   "team": "Packing",
+   "desc": "Viscid 26CH0109 — 98,400 dispatched, only 57,700 filled: 40,700 of filling is missing. Add the missing filling rows. Look at filling rows 1884 (14,700), 1896 (43,000).",
+   "section": "Pouch",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-16"
+  },
+  "rm-blank-batch:r1078": {
+   "team": "Stores",
+   "desc": "RM Dispensing row 1078 — Metcolin Syrup: batch number is blank and no recent batch of this product exists to top up — please confirm",
+   "section": null,
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-16"
   }
  },
- "updated": "2026-12-15"
+ "updated": "2026-12-16"
 }
