@@ -4389,17 +4389,42 @@ _DEPT_EXCLUDE_KEYS = {
     'GE13301',      # Nilworm Suspension 2,400
 }
 
-# Filling & Packing section owners (Director, 4 Dec 2026) — the scoreboard and
-# the Monday reminder group the Packing items by the section that owns the line.
-_PACKING_SECTIONS = [('Ointment', 'Mhatre Sir'), ('Pouch', 'Chorghe Sir'),
-                     ('Bottle & External lines', 'Kalpesh')]
-def _section_of(ptype):
-    t = str(ptype or '').lower()
-    if 'ointment' in t or 'tube' in t or 'cream' in t:
-        return 'Ointment'
-    if 'sachet' in t or 'pouch' in t or 'jelly' in t:
+# Filling & Packing section owners (Director, 4 Dec 2026; split by line on
+# 18 Dec 2026) — the scoreboard and the Monday reminder group the Packing items
+# by the person who owns the line. Keep in step with SECTIONS in dept_reminders.py.
+_LINE5_SEC = 'Line 5, Viscid & Ronfit Cold 5 ml'
+_PACKING_SECTIONS = [('Ointment & External', 'Mhatre Sir'), ('Pouch', 'Chorghe Sir'),
+                     ('Lines 1, 2 & 3', 'Kalpesh Sir'), ('Line 4', 'Singh Sir'),
+                     (_LINE5_SEC, 'Chandu')]
+def _section_of(ptype, product='', line='', pack=''):
+    t, pr = str(ptype or '').lower(), str(product or '').lower()
+    if 'viscid' in pr or ('ronfit cold' in pr and re.match(r'\s*5\s*(ml|gm|g)\b', str(pack or '').lower())):
+        return _LINE5_SEC                      # Chandu runs these with Line 5
+    if any(w in t for w in ('ointment', 'tube', 'cream', 'external')):
+        return 'Ointment & External'
+    if any(w in t for w in ('sachet', 'pouch', 'jelly')):
         return 'Pouch'
-    return 'Bottle & External lines'
+    ln = str(line or '').strip()
+    if ln.endswith(' 4'):
+        return 'Line 4'
+    if ln.endswith(' 5'):
+        return _LINE5_SEC
+    return 'Lines 1, 2 & 3'
+
+def _batch_lines():
+    """batch key -> product, pack and the line that filled most of it (packing line if never filled)"""
+    out = {}
+    for df, q in ((pack_df, 'TotalPacked'), (fill_df, 'Qty')):     # filling last, so it wins
+        tot = {}
+        for b, ln, pr, pk, v in zip(df['Batch'], df['Line'], df['Product'], df['PackSize'], df[q]):
+            if pd.isna(b) or not str(b).strip():
+                continue
+            k = _bkey(b)
+            tot.setdefault(k, {}).setdefault(ln, [0, pr, pk])[0] += (0 if pd.isna(v) else float(v))
+        for k, lines in tot.items():
+            ln, (vv, pr, pk) = max(lines.items(), key=lambda x: x[1][0])
+            out[k] = {'line': ln, 'product': pr, 'pack': pk}
+    return out
 
 # How far the Dispatch Log is filled. It is typed 2-5 days late, and an empty day
 # used to read as "0 dispatched" everywhere (Director, 12 Dec 2026).
@@ -4418,13 +4443,17 @@ def _dept_open_items():
     items, seen = [], set()
     today = ist_today()
     _pt_by_key = {_bkey(e['batch']): e.get('ptype') for e in BATCH_JOURNEY}
-    def add(team, iid, desc, ptype=None):
+    _lines_of = _batch_lines()
+    def add(team, iid, desc, ptype=None, product=None, line=None, pack=None):
         if iid in seen:
             return
         seen.add(iid)
         it = {'id': iid, 'team': team, 'desc': desc}
         if team == 'Packing':
-            it['section'] = _section_of(ptype)
+            if product is None:
+                info = _lines_of.get(_bkey(iid.split(':', 1)[-1]), {})
+                product, line, pack = info.get('product'), info.get('line'), info.get('pack')
+            it['section'] = _section_of(ptype, product, line, pack)
         items.append(it)
 
     # Sheet rows behind each batch, so every item says exactly where to look.
@@ -4661,6 +4690,7 @@ def _dept_open_items():
         cd, cp, cb = _col(r, 'Date'), _col(r, 'Product Name'), _col(r, 'Batch No')
         cqs = _cols_all(r, 'Carton', 'Sleeve', 'Naked')
         crm = _col(r, 'Remarks'); cpt = _col(r, 'Product Type')
+        cln, cpk = _col(r, 'Packing Line'), _col(r, 'Pack Size')
         for i in range(1, len(r)):
             if not _recent(r.iat[i, cd]):
                 continue
@@ -4677,7 +4707,8 @@ def _dept_open_items():
                         else 'batch number is blank' if not bat else 'no quantity entered')
                 add('Packing', f'pack-half-row:r{i+4}',
                     f"{' '.join(prod.split())[:34]} — packing row {i+4}: {what}. Complete the row or delete it.",
-                    _s(r.iat[i, cpt]) if cpt is not None else None)
+                    _s(r.iat[i, cpt]) if cpt is not None else None, prod,
+                    normalise_line(_s(r.iat[i, cln])) if cln is not None else '', _s(r.iat[i, cpk]) if cpk is not None else '')
     except Exception as _e:
         print(f'  (scoreboard Packing scan skipped: {_e})')
     try:   # Filling half rows
@@ -4685,6 +4716,7 @@ def _dept_open_items():
         cd, cp = _col(r, 'Date'), _col(r, 'Product Name')
         cq, cb = _col(r, 'Qty Filled'), _col(r, 'Batch No')
         cpt = _col(r, 'Product Type'); cfr = _col(r, 'Remarks')
+        cln, cpk = _col(r, 'Packing Line'), _col(r, 'Pack Size')
         for i in range(1, len(r)):
             if not _recent(r.iat[i, cd]):
                 continue
@@ -4700,7 +4732,8 @@ def _dept_open_items():
                         else 'batch number is blank' if not bat else 'no quantity entered')
                 add('Packing', f'fill-half-row:r{i+4}',
                     f"{' '.join(prod.split())[:34]} — filling row {i+4}: {what}. Complete the row or delete it.",
-                    _s(r.iat[i, cpt]) if cpt is not None else None)
+                    _s(r.iat[i, cpt]) if cpt is not None else None, prod,
+                    normalise_line(_s(r.iat[i, cln])) if cln is not None else '', _s(r.iat[i, cpk]) if cpk is not None else '')
     except Exception as _e:
         print(f'  (scoreboard Filling scan skipped: {_e})')
     try:   # Dispatch rows this month without a PO number → one aggregate item
@@ -4773,7 +4806,8 @@ def dept_scoreboard_html():
                    else 'open item(s)')
         if its and team == 'Packing':
             _cnt = {secn: sum(1 for it in its if it.get('section') == secn) for secn, _ in _PACKING_SECTIONS}
-            sub += ' · ' + ' · '.join(f'{secn.split(" ")[0]} {n_}' for secn, n_ in _cnt.items() if n_)
+            _own = dict(_PACKING_SECTIONS)
+            sub += ' · ' + ' · '.join(f'{_own[secn]} {n_}' for secn, n_ in _cnt.items() if n_)
         tiles += tile(label, ('0' if not its else str(len(its))), sub, col)
         def _li(it):
             a = _DEPT_AGES.get(it['id'])
