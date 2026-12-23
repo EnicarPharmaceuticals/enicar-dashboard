@@ -1204,7 +1204,7 @@ def _rm_batches_in_window():
             if not _k or _k in _seen or _k in ('-', 'NAN', 'NA'):
                 continue
             if _k in RM_INFO and RM_INFO[_k].get('date'):
-                continue          # has an RM record — the window rules above own it
+                continue          # has a dated RM record — the window rules above own it
             e = _cand.setdefault(_k, {'batch': str(_b).strip(), 'product': None,
                                       'customer': None, 'date': None})
             if _p is not None and e['product'] is None:
@@ -1216,11 +1216,22 @@ def _rm_batches_in_window():
     for _k, e in _cand.items():
         _fd = FILL_DATES.get(_k)
         _first = (_fd and _fd['first']) or e['date']
-        if _first is None or _first < PLAN_WINDOW_FROM:
+        # An RM row that exists but has no dispensing date is NOT opening
+        # stock: its work this month must still count (ALE156/157 and
+        # 6323C85001 vanished from the December plan view, 23 Dec 2026).
+        # Its first log date stands in for the missing RM date.
+        _undated = _k in RM_INFO
+        if _first is None:
+            continue
+        if _first < PLAN_WINDOW_FROM and not (_undated and _worked_this_month(_k)):
             continue              # previous-month work / opening stock
-        out.append({'key': _k, 'batch': e['batch'], 'product': e['product'] or '',
-                    'customer': e['customer'] or '', 'date': e['date'],
-                    'size': 0, 'pack': '', 'rm_missing': True})
+        _ri = RM_INFO.get(_k) or {} if _undated else {}
+        out.append({'key': _k, 'batch': e['batch'],
+                    'product': _ri.get('product') or e['product'] or '',
+                    'customer': _ri.get('customer') or e['customer'] or '',
+                    'date': _first if _undated else e['date'],
+                    'size': _ri.get('size') or 0, 'pack': _ri.get('pack') or '',
+                    'rm_missing': not _undated, 'rm_undated': _undated})
     return out
 
 def _build_plan_view():
@@ -1587,7 +1598,8 @@ def _build_plan_view():
             batches.append({
                 '_slice': _slice, '_by_pack': _by_pack,
                 'batch': b['batch'], 'rm_date': b['date'], 'rm_customer': b['customer'],
-                'rm_product': b['product'], 'size': b['size'], 'rm_missing': b.get('rm_missing', False), **qty,
+                'rm_product': b['product'], 'size': b['size'], 'rm_missing': b.get('rm_missing', False),
+                'rm_undated': b.get('rm_undated', False), **qty,
                 'status': j.get('status') or 'RM dispensed — no production yet',
                 'f_first': _fd and _fd['first'], 'f_last': _fd and _fd['last'],
                 'p_first': _pd2 and _pd2['first'], 'p_last': _pd2 and _pd2['last'],
@@ -1631,9 +1643,12 @@ def _build_plan_view():
             it['flag'] = ('Batch ' + ', '.join(it['missing_batches'])
                           + ' written here is not in the RM log yet')
         _no_rm = [b['batch'] for b in batches if b.get('rm_missing')]
+        _no_rmd = [b['batch'] for b in batches if b.get('rm_undated')]
         _notes = []
         if _no_rm:
             _notes.append('no RM Dispensing entry for ' + ', '.join(_no_rm))
+        if _no_rmd:
+            _notes.append('RM dispensing date missing for ' + ', '.join(_no_rmd))
         if it.get('pack_notes'):
             _notes.append('pack size mismatch — ' + '; '.join(it['pack_notes'][:3]))
         if _notes:
@@ -1815,7 +1830,7 @@ def _build_plan_view():
                 '_slice': None, '_by_pack': None,
                 'batch': b['batch'], 'rm_date': b['date'], 'rm_customer': b['customer'],
                 'rm_product': b['product'], 'size': b['size'],
-                'rm_missing': b.get('rm_missing', False), **qty,
+                'rm_missing': b.get('rm_missing', False), 'rm_undated': b.get('rm_undated', False), **qty,
                 'status': (_jmap_umb.get(b['key']) or {}).get('status')
                           or 'RM dispensed — no production yet',
                 'f_first': _ufd and _ufd['first'], 'f_last': _ufd and _ufd['last'],
@@ -1830,6 +1845,20 @@ def _build_plan_view():
             it['dispatched'] = sum(b['dispatched'] for b in it['batches'])
             _upq = it['planned_units'] or 0
             it['pct'] = min(100.0, (it['filled'] / _upq * 100) if _upq else 0)
+            # The status was set before these batches were attached, so a line
+            # with dispensed batches still read "Not started" (Redsun 42
+            # Flavour, 23 Dec 2026). Move it forward; never move it back.
+            if _upq and it['dispatched'] >= _upq * 0.95:   _ns = ('✅ Done (dispatched)', 6)
+            elif it['dispatched'] > 0:                       _ns = ('🟠 Dispatching', 5)
+            elif it['packed'] > 0:                           _ns = ('🟡 Packed', 4)
+            elif it['filled'] > 0:                           _ns = ('🔵 Filling', 3)
+            else:
+                _umfg = [MFG[_bkey(b['batch'])] for b in it['batches'] if _bkey(b['batch']) in MFG]
+                _ns = (('🧪 Production — bulk in tank', 2) if any(m['open'] for m in _umfg) else
+                       ('🧪 Production done — waiting for filling', 2) if _umfg else
+                       ('🟤 RM dispensed', 1))
+            if _ns[1] > (it.get('srank') or 0):
+                it['status'], it['srank'] = _ns
             it.setdefault('pack_notes', []).append(
                 f'{_added} flavour batch(es) not named by any specific line are counted here')
 
@@ -1844,9 +1873,46 @@ def _build_plan_view():
     _fin_grp = {}
     _mon_end = date(PLAN_WINDOW_FROM.year, PLAN_WINDOW_FROM.month,
                     calendar.monthrange(PLAN_WINDOW_FROM.year, PLAN_WINDOW_FROM.month)[1])
+    # Plan lines credit work PER PACK SIZE, so a batch is only "claimed" for
+    # the packs a line actually took. FA121 was filled in five packs with two
+    # planned; the other 3,000 units vanished because the whole batch counted
+    # as claimed (23 Dec 2026). Unclaimed pack slices now get their own rows,
+    # and every row is split by pack (Gavinique U196: 10 ml + 15 ml).
+    _claimed_packs = {}
+    for _it in items:
+        for _cb in _it['batches']:
+            _ck = _bkey(_cb['batch'])
+            if _claimed_packs.get(_ck) == 'ALL':
+                continue
+            if _cb.get('_by_pack'):
+                _claimed_packs.setdefault(_ck, set()).update(_cb['_by_pack'].keys())
+            elif _cb.get('_slice') is not None:
+                _claimed_packs.setdefault(_ck, set()).add(_cb['_slice'])
+            else:
+                _claimed_packs[_ck] = 'ALL'
+    _pack_txt = {}
+    for _pdf in (fill_df, pack_df, disp_df):
+        for _pb, _pp in zip(_pdf['Batch'], _pdf['PackSize']):
+            if isinstance(_pb, str) and _pp is not None and str(_pp).strip():
+                _pack_txt.setdefault((_bkey(_pb), _packnum(_pp)), str(_pp))
+    def _pack_label(key, pnum, fallback):
+        if pnum is None:
+            return fallback
+        _t = str(_pack_txt.get((key, pnum), '')).lower()
+        _u = re.search(r'(ml|gm|kg|g|l|ltr)\b', _t)
+        _u = {'g': 'gm', 'ltr': 'l'}.get(_u.group(1), _u.group(1)) if _u else 'ml'
+        return f'{pnum:g} {_u}'
+    _line_credit = {}
+    for _it in items:
+        for _cb in _it['batches']:
+            _lc = _line_credit.setdefault(_bkey(_cb['batch']), {'filled': 0.0, 'packed': 0.0, 'dispatched': 0.0})
+            for _f in _lc:
+                _lc[_f] += float(_cb.get(_f) or 0)
     for b in rmw:
-        if b['key'] in used_keys:
+        _claim = _claimed_packs.get(b['key'])
+        if b['key'] in used_keys and (_claim == 'ALL' or _claim is None):
             continue
+        _residue = b['key'] in used_keys      # claimed batch, unclaimed pack sizes
         _ffd = FILL_DATES.get(b['key'])
         _unpl = not (b['date'] < PLAN_WINDOW_FROM
                      or (_ffd and _ffd['first'] < PLAN_WINDOW_FROM))
@@ -1856,26 +1922,39 @@ def _build_plan_view():
         # its real output and no invented planned quantity (12 Dec 2026).
         if _unpl and (b['date'] > _mon_end or (_ffd and _ffd['first'] > _mon_end)):
             continue                      # next month's work — not this view
-        qty = _batch_totals_window(b['key'], PLAN_WINDOW_FROM)
-        if not any(v > 0 for v in qty.values()):
-            continue                      # no work this month — nothing to show
-        if not _unpl:
+        _slices = {pk: dict(v) for pk, v in _batch_pack_window(PLAN_WINDOW_FROM).get(b['key'], {}).items()
+                   if any(x > 0 for x in v.values())
+                   and not (_residue and (pk in _claim or pk is None))}
+        if _residue:
+            # Only what NO line has credited may appear here: a line can take
+            # a mismatched pack too (Viscid 26CH0115 dispatch typed "5 gm").
+            _tot = _batch_totals_window(b['key'], PLAN_WINDOW_FROM)
+            _left = {f: max(0.0, _tot[f] - _line_credit.get(b['key'], {}).get(f, 0.0)) for f in _tot}
+            for _sv in _slices.values():
+                for f in _sv:
+                    _sv[f] = min(_sv[f], _left[f]); _left[f] -= _sv[f]
+            _slices = {pk: v for pk, v in _slices.items() if any(x > 0.5 for x in v.values())}
+        if not _slices:
+            continue                      # no (unclaimed) work this month — nothing to show
+        if not _unpl and not _residue:
             used_keys.add(b['key'])       # unplanned stays on the off-plan list too
         _upd, _udd = PACK_DATES.get(b['key']), DISP_DATES.get(b['key'])
-        _g = _fin_grp.setdefault((_pcanon(b['product']), _unpl), {
-            'product': b['product'], 'party': b['customer'] or '', 'unplanned': _unpl,
-            'pack': b.get('pack') or '', 'batches': []})
-        _g['batches'].append({
-            '_slice': None, '_by_pack': None,
-            'batch': b['batch'], 'rm_date': b['date'], 'rm_customer': b['customer'],
-            'rm_product': b['product'], 'size': b['size'],
-            'rm_missing': b.get('rm_missing', False), **qty,
-            'status': (_jmap_umb.get(b['key']) or {}).get('status')
-                      or 'RM dispensed — no production yet',
-            'f_first': _ffd and _ffd['first'], 'f_last': _ffd and _ffd['last'],
-            'p_first': _upd and _upd['first'], 'p_last': _upd and _upd['last'],
-            'd_first': _udd and _udd['first'], 'd_last': _udd and _udd['last'],
-        })
+        for _spk, qty in _slices.items():
+          _plab = _pack_label(b['key'], _spk, b.get('pack') or '')
+          _g = _fin_grp.setdefault((_pcanon(b['product']), _spk, _unpl, _residue), {
+            'product': b['product'], 'party': b['customer'] or '', 'unplanned': _unpl, 'residue': _residue,
+            'pack': _plab, 'batches': []})
+          _g['batches'].append({
+              '_slice': None, '_by_pack': None,
+              'batch': b['batch'], 'rm_date': b['date'], 'rm_customer': b['customer'],
+              'rm_product': b['product'], 'size': b['size'],
+              'rm_missing': b.get('rm_missing', False), 'rm_undated': b.get('rm_undated', False), **qty,
+              'status': (_jmap_umb.get(b['key']) or {}).get('status')
+                        or 'RM dispensed — no production yet',
+              'f_first': _ffd and _ffd['first'], 'f_last': _ffd and _ffd['last'],
+              'p_first': _upd and _upd['first'], 'p_last': _upd and _upd['last'],
+              'd_first': _udd and _udd['first'], 'd_last': _udd and _udd['last'],
+          })
     for _g in _fin_grp.values():
         _g['batches'].sort(key=lambda x: x['rm_date'])
         _f = sum(x['filled'] for x in _g['batches'])
@@ -1884,19 +1963,22 @@ def _build_plan_view():
         _st, _sr = (('🟠 Dispatching', 5) if _d > 0 else
                     ('🟡 Packed', 4) if _p > 0 else ('🔵 Filling', 3))
         items.append({
-            'finishing': True, 'unplanned': _g['unplanned'],   # finishing = "no planned qty here"
+            'finishing': True, 'unplanned': _g['unplanned'], 'residue': _g.get('residue', False),   # finishing = "no planned qty here"
             'product': _g['product'], 'party_canon': _g['party'],
             'display_party': _g['party'], 'party_differs': False, 'rm_customers': [],
             'pack': (_g['pack'] + ' ml' if re.fullmatch(r'[\d.]+', str(_g['pack'])) else _g['pack']),
             'ptype': '', 'cat': plan_category(_g['product'], _g['pack']),
             'planned_units': 0, 'filled': _f, 'packed': _p, 'dispatched': _d,
             'pct': 0, 'batches': _g['batches'], 'status': _st, 'srank': _sr,
-            'priority': None, 'flag': '',
+            'priority': None,
+            'flag': ('RM dispensing date missing for ' + ', '.join(x['batch'] for x in _g['batches'] if x.get('rm_undated'))
+                     if any(x.get('rm_undated') for x in _g['batches']) else ''),
             'month': PLAN_WINDOW_FROM.strftime('%b').upper() if _g['unplanned'] else _prev3_fin,
             'rm_status': '', 'rm_date': None, 'rm_batch': '',
             'prev_units': 0, 'extra_units': 0, 'mixed_carton': False,
             'lots': 1, 'carry_months': None, 'carry_units': 0, 'updated_by': '',
-            'linked_by': ('not on the plan list — work done this month' if _g['unplanned']
+            'linked_by': ('batch is on a plan line, but this pack size is not on the plan' if _g.get('residue')
+                          else 'not on the plan list — work done this month' if _g['unplanned']
                           else 'last month\'s order — work done this month'),
         })
 
@@ -1999,7 +2081,10 @@ def _build_plan_view():
     # produced repeated company-less lines — never let that ship silently again)
     _seen_rows = {}
     for _it in items:
-        _kk = (_pcanon(_it['product']), _pcanon(str(_it.get('pack'))), _pcanon(_it.get('party_canon')))
+        # the category is part of the identity: "last month's order finishing"
+        # and "not in plan list" rows of the same product are different rows
+        _kk = (_pcanon(_it['product']), _pcanon(str(_it.get('pack'))), _pcanon(_it.get('party_canon')),
+               bool(_it.get('finishing')), bool(_it.get('unplanned')), bool(_it.get('residue')))
         if _kk in _seen_rows:
             _self_check(f"plan shows '{_it['product']}' ({_it.get('pack')}) twice — duplicate row")
         _seen_rows[_kk] = 1
@@ -2779,7 +2864,10 @@ def _plan_block(view):
                                       f'padding:1px 6px;font-size:10px;font-weight:800;white-space:nowrap">{txt}</span>')
         _vq = (_tag('❓ VERMA SIR', '#FFF8E1', '#B71C1C')
                if 'verma sir please confirm' in str(it.get('remark') or '').lower() else '')
-        if it.get('unplanned'):
+        if it.get('unplanned') and it.get('residue'):
+            # batch is on a plan line, this pack size is not (FA121 50/100/250 ml)
+            _src, _srctag = 'unp', _tag('🆕 PACK SIZE NOT ON PLAN', '#FCE4EC', '#AD1457')
+        elif it.get('unplanned'):
             _src, _srctag = 'unp', _tag('🆕 NOT IN PLAN LIST', '#FCE4EC', '#AD1457')
         elif it.get('finishing'):
             _src, _srctag = 'fin', _tag(f'⏳ {_PREV3} ORDER — FINISHING', '#E0F7FA', '#006064')
@@ -4697,6 +4785,19 @@ def _dept_open_items():
             # a deliberately zeroed row (duplicate / induction stage — the
             # remark records the original qty and why) is resolved, not blank
             if crm is not None and 'zeroed' in _s(r.iat[i, crm]).lower():
+                # Trust the value, not the remark: a zeroed duplicate that has
+                # been typed back in is counted again (EF030 r2177, 23 Dec 2026).
+                _zq = sum(float(pd.to_numeric(_s(r.iat[i, c]).replace(',', ''), errors='coerce') or 0)
+                          for c in cqs if not pd.isna(pd.to_numeric(_s(r.iat[i, c]).replace(',', ''), errors='coerce')))
+                if _zq > 0:
+                    _zp = _s(r.iat[i, cp])
+                    add('Packing', f'pack-zeroed-retyped:r{i+4}',
+                        f"{' '.join(_zp.split())[:34]} {_s(r.iat[i, cb])} — packing row {i+4} was set to 0 "
+                        f"(the remark says it is a duplicate / zeroed) but now has a quantity again ({n(_zq)}), "
+                        f"so it is counted twice. If it is a duplicate, set it back to 0 or delete the row; "
+                        f"if it is real, take 'zeroed' out of the remark.",
+                        _s(r.iat[i, cpt]) if cpt is not None else None, _zp,
+                        normalise_line(_s(r.iat[i, cln])) if cln is not None else '', _s(r.iat[i, cpk]) if cpk is not None else '')
                 continue
             if _is_today(r.iat[i, cd]):
                 continue   # today's row: the shift is still running
@@ -4724,6 +4825,15 @@ def _dept_open_items():
                 continue   # today's row: the shift is still running
             prod, qty, bat = _s(r.iat[i, cp]), _s(r.iat[i, cq]), _s(r.iat[i, cb])
             if cfr is not None and 'zeroed' in _s(r.iat[i, cfr]).lower():
+                _zq = pd.to_numeric(qty.replace(',', ''), errors='coerce') if qty else 0
+                if not pd.isna(_zq) and float(_zq) > 0:   # typed back in after being zeroed
+                    add('Packing', f'fill-zeroed-retyped:r{i+4}',
+                        f"{' '.join(prod.split())[:34]} {bat} — filling row {i+4} was set to 0 "
+                        f"(the remark says it is a duplicate / zeroed) but now has a quantity again ({n(float(_zq))}), "
+                        f"so it is counted twice. If it is a duplicate, set it back to 0 or delete the row; "
+                        f"if it is real, take 'zeroed' out of the remark.",
+                        _s(r.iat[i, cpt]) if cpt is not None else None, prod,
+                        normalise_line(_s(r.iat[i, cln])) if cln is not None else '', _s(r.iat[i, cpk]) if cpk is not None else '')
                 continue   # duplicate row set to 0 on purpose — the remark says why
             _badq = qty and pd.isna(pd.to_numeric(qty.replace(',', ''), errors='coerce'))
             if prod and (not bat or not qty or _badq):
@@ -5677,7 +5787,8 @@ function renderParties(disp, isDaily, label) {{
 }}
 
 // ── At-a-Glance: the cards follow the SAME scope as every detail section ──
-const bkeyJS = s => String(s || '').replace(/\\s+/g, '').toUpperCase();
+// Same rule as Python _bkey(): letters and digits only, so 'BM-31289.' = 'BM-31289' (fix 23 Dec 2026).
+const bkeyJS = s => {{ const r = String(s || '').replace(/\\s+/g, '').toUpperCase(); return r.replace(/[^A-Z0-9]/g, '') || r; }};
 const JOURNEY_BY_KEY = {{}};
 (ENICAR.batches || []).forEach(b => JOURNEY_BY_KEY[bkeyJS(b.batch)] = b);
 const PIPE_STATUSES = new Set(['Filled & packed (in stock)', 'Filled only']);
