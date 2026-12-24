@@ -219,7 +219,7 @@
   },
   "dispatch-late": {
    "team": "Exports",
-   "desc": "Dispatch Log is filled only up to 18 Dec. 3 working days are missing (19 Dec, 21 Dec, 22 Dec). Enter each day's dispatches the same evening — until then the daily report shows them as \"not entered yet\".",
+   "desc": "Dispatch Log is filled only up to 18 Dec. 4 working days are missing (19 Dec, 21 Dec, 22 Dec, 23 Dec). Enter each day's dispatches the same evening — until then the daily report shows them as \"not entered yet\".",
    "section": null,
    "first_seen": "2026-12-23",
    "last_seen": "2026-12-24"
@@ -320,6 +320,27 @@
    "desc": "Funbact-A EF030 — packing row 2177 was set to 0 (the remark says it is a duplicate / zeroed) but now has a quantity again (66,000), so it is counted twice. If it is a duplicate, set it back to 0 or delete the row; if it is real, take 'zeroed' out of the remark.",
    "section": "Ointment & External",
    "first_seen": "2026-12-23",
+   "last_seen": "2026-12-24"
+  },
+  "no-rm:U-192": {
+   "team": "Stores",
+   "desc": "Unisang Tonic batch U-192 — made on 23 Dec (3,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 659)",
+   "section": null,
+   "first_seen": "2026-12-24",
+   "last_seen": "2026-12-24"
+  },
+  "no-rm:RE-501386": {
+   "team": "Stores",
+   "desc": "REDSUN JELLY (Orange Flavour) batch RE-501386 — made on 23 Dec (420 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 660)",
+   "section": null,
+   "first_seen": "2026-12-24",
+   "last_seen": "2026-12-24"
+  },
+  "no-rm:U-193": {
+   "team": "Stores",
+   "desc": "Unisang Tonic batch U-193 — made on 23 Dec (3,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 661)",
+   "section": null,
+   "first_seen": "2026-12-24",
    "last_seen": "2026-12-24"
   }
  },
