@@ -45,5 +45,18 @@ jobs:
             echo "Nothing changed — nothing to commit."
           else
             git commit -m "Auto-update — $(date -u '+%d %b %Y %H:%M UTC')"
-            git push
+            # Resilient push: the repo can receive concurrent pushes (manual API
+            # updates to the scripts, GitHub Pages deploys). A plain push fails with
+            # a non-fast-forward "fetch first" rejection when that happens. Retry
+            # with a rebase so the run self-heals; -X theirs keeps THIS run's
+            # freshly-built dashboard files if the rebase ever hits a conflict.
+            for attempt in 1 2 3 4 5; do
+              if git push; then
+                echo "Pushed on attempt $attempt"; exit 0
+              fi
+              echo "Push rejected (concurrent update) — rebasing and retrying ($attempt/5)"
+              git pull --rebase --autostash -X theirs origin main || git rebase --abort
+              sleep 3
+            done
+            echo "Push still failing after 5 attempts"; exit 1
           fi
