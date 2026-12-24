@@ -2115,7 +2115,17 @@ def _build_plan_view():
     # Leftover vs new: on a line holding both, work counts against last
     # month's balance first (it is priority 1), the rest against the new order.
     from collections import Counter as _Ctr
-    _split = {'prev': _Ctr(), 'new': _Ctr(), 'extra': _Ctr(), 'fin': _Ctr(), 'unp': _Ctr()}
+    _split = {'prev': _Ctr(), 'new': _Ctr(), 'extra': _Ctr(), 'over': _Ctr(), 'fin': _Ctr(), 'unp': _Ctr()}
+    # Plan-line cap (Nimish, 24 Dec 2026): a line is credited at most its
+    # planned qty; anything beyond is "over plan" and is shown separately,
+    # never counted as plan achievement. Row figures stay the real actuals.
+    for x in items:
+        pl = float(x['planned_units'] or 0)
+        for f in ('filled', 'packed', 'dispatched'):
+            v = float(x.get(f) or 0)
+            c_ = 0.0 if x.get('finishing') else min(v, pl)
+            x['cap_' + f] = c_
+            x['over_' + f] = 0.0 if x.get('finishing') else v - c_
     for x in items:
         pl = float(x['planned_units'] or 0)
         if x.get('finishing'):            # no planned quantity — own row, not "leftover"
@@ -2124,10 +2134,14 @@ def _build_plan_view():
             for f in ('filled', 'packed', 'dispatched'):
                 _split[_side][f] += float(x.get(f) or 0)
             continue
+        if any(x['over_' + f] > 0 for f in ('filled', 'packed', 'dispatched')):
+            _split['over']['lines'] += 1
+        for f in ('filled', 'packed', 'dispatched'):
+            _split['over'][f] += x['over_' + f]
         if float(x.get('extra_units') or 0) >= pl > 0:      # a line that is wholly outside the plan
             _split['extra']['lines'] += 1; _split['extra']['planned'] += pl
             for f in ('filled', 'packed', 'dispatched'):
-                _split['extra'][f] += float(x.get(f) or 0)
+                _split['extra'][f] += x['cap_' + f]
             continue
         pu = min(float(x.get('prev_units') or 0), pl)
         nu = pl - pu
@@ -2135,10 +2149,19 @@ def _build_plan_view():
             if u > 0:
                 _split[side]['lines'] += 1; _split[side]['planned'] += u
         for f in ('filled', 'packed', 'dispatched'):
-            v = float(x.get(f) or 0)
+            v = x['cap_' + f]                        # already capped at pl = pu + nu
             to_prev = v if nu <= 0 else min(v, pu)   # leftover first; all of it if no new part
             _split['prev'][f] += to_prev
             _split['new'][f] += v - to_prev
+    for f in ('filled', 'packed', 'dispatched'):
+        _all = sum(float(x.get(f) or 0) for x in items)
+        _bk = sum(_split[g][f] for g in _split)
+        if abs(_all - _bk) > 0.5:
+            _self_check(f'plan cap: {f} buckets add to {_bk:,.0f} but rows total {_all:,.0f}')
+    for x in items:
+        if not x.get('finishing') and any(x['cap_' + f] > float(x['planned_units'] or 0) + 0.5
+                                          for f in ('filled', 'packed', 'dispatched')):
+            _self_check(f"plan cap: '{x['product']}' credited above its planned qty")
     summary = {
         'split': {k: dict(v) for k, v in _split.items()},
         'items': len(items),
@@ -2171,6 +2194,17 @@ def _build_plan_view():
         'due_tomorrow': sum(1 for x in items if x['due_bucket'] == 'tomorrow'),
         'due_later': sum(1 for x in items if x['due_bucket'] == 'later'),
         'packed_sum': sum(x['packed'] for x in items),
+        # credited to plan = Σ min(actual, planned) over real plan lines
+        'cap_filled': sum(x['cap_filled'] for x in items),
+        'cap_packed': sum(x['cap_packed'] for x in items),
+        'cap_disp': sum(x['cap_dispatched'] for x in items),
+        'over_lines': sum(1 for x in items if x['over_filled'] > 0 or x['over_packed'] > 0
+                          or x['over_dispatched'] > 0),
+        'over_filled': sum(x['over_filled'] for x in items),
+        'over_packed': sum(x['over_packed'] for x in items),
+        'over_disp': sum(x['over_dispatched'] for x in items),
+        'over_top': [(x['product'], x['over_filled']) for x in
+                     sorted(items, key=lambda x: -x['over_filled'])[:3] if x['over_filled'] > 0],
         'disp_sum': sum(x['dispatched'] for x in items),
         'rm_started': sum(1 for x in items if x['batches']),
         # carried over = tagged with a month other than this plan's own
@@ -2770,14 +2804,20 @@ def _plan_block(view):
                     f'<option value="w">Written</option><option value="b">Blank</option></select>')
         + '</tr>')
     _L = s.get('lines', s['items'])
+    _pp = lambda v: f"{(v / s['units'] * 100) if s['units'] else 0:.1f}%"
     pct_started = (s.get('lines_started', s['started']) / _L * 100) if _L else 0
     tiles = (
         tile('PLAN LINES', n(_L), f'{n(s["units"])} units planned in total', C_PRI)
       + tile('STARTED', f"{s.get('lines_started', s['started'])} / {_L}", f'{pct_started:.0f}% of lines begun · {s["batches"]} batches linked', C_SEC)
       + tile('COMPLETED', n(s['done']), 'lines fully dispatched (≥95% of plan)', C_GRN)
-      + tile('UNITS FILLED VS PLAN', n(s['filled']), f'of {n(s["units"])} planned', C_AMB)
-      + tile('PACKED VS PLAN', n(s['packed_sum']), f'of {n(s["units"])} planned', C_ORG)
-      + tile('DISPATCHED VS PLAN', n(s['disp_sum']), f'of {n(s["units"])} planned', '#7B1FA2')
+      + tile('FILLED AGAINST PLAN', n(s['cap_filled']), f'of {n(s["units"])} planned ({_pp(s["cap_filled"])}) · each line counted up to its planned qty', C_AMB)
+      + tile('PACKED AGAINST PLAN', n(s['cap_packed']), f'of {n(s["units"])} planned ({_pp(s["cap_packed"])})', C_ORG)
+      + tile('DISPATCHED AGAINST PLAN', n(s['cap_disp']), f'of {n(s["units"])} planned ({_pp(s["cap_disp"])})', '#7B1FA2')
+      + (tile('➕ OVER PLAN QTY', n(s['over_lines']),
+              f'lines made beyond their planned qty — {n(s["over_filled"])} extra units filled'
+              + (' (' + ', '.join(f'{_p} {n(_q)}' for _p, _q in s['over_top']) + ')' if s.get('over_top') else ''),
+              '#4527A0')
+         if s.get('over_lines') else '')
       # "MARKED BY RM / PLANT HEAD" and "DISPENSING SCHEDULE" removed
       # (Director, 1 Sep 2026 — the SEPT tab has no RM STATUS column, so both
       # only ever read zero). The carry-over tile shows only when it applies.
@@ -2862,6 +2902,8 @@ def _plan_block(view):
         _src, _srctag = '', ''
         _tag = lambda txt, bgc, fgc: (f' <span style="background:{bgc};color:{fgc};border-radius:3px;'
                                       f'padding:1px 6px;font-size:10px;font-weight:800;white-space:nowrap">{txt}</span>')
+        _overtag = (_tag(f'➕ {n(it["over_filled"])} over plan', '#EDE7F6', '#4527A0')
+                    if it.get('over_filled', 0) > 0 else '')
         _vq = (_tag('❓ VERMA SIR', '#FFF8E1', '#B71C1C')
                if 'verma sir please confirm' in str(it.get('remark') or '').lower() else '')
         if it.get('unplanned') and it.get('residue'):
@@ -2895,7 +2937,7 @@ def _plan_block(view):
                  f'data-ptype="{html_escape(str(it.get("ptype") or ""))}" '
                  f'onclick="togglePlan(\'{K}\',{i})">'
                  f'<td class="td-num" style="font-weight:700;color:{C_PRI}">{prio}</td>'
-                 f'<td class="td-name">{_mchip}{it["product"]}{lots} {badge}{_carry}{_srctag}{_vq}</td>'
+                 f'<td class="td-name">{_mchip}{it["product"]}{lots} {badge}{_carry}{_srctag}{_vq}{_overtag}</td>'
                  f'<td class="td-name" style="color:#546E7A">{it.get("display_party") or "—"}{pflag}</td>'
                  f'<td class="td-name" style="color:#37474F">{it.get("pack") or "—"}</td>'
                  f'<td class="td-num" style="font-weight:700">{"—" if it.get("finishing") else n(it["planned_units"])}</td>'
@@ -2961,9 +3003,9 @@ def _plan_block(view):
         if not _r:
             continue
         _pl = sum(x['planned_units'] or 0 for x in _r)
-        _fi = sum(x['filled'] for x in _r)
-        _pa = sum(x['packed'] for x in _r)
-        _di = sum(x['dispatched'] for x in _r)
+        _fi = sum(x['cap_filled'] for x in _r)
+        _pa = sum(x['cap_packed'] for x in _r)
+        _di = sum(x['cap_dispatched'] for x in _r)
         _pcf = (_fi / _pl * 100) if _pl else 0
         _crows += (f'<tr><td class="td-name" style="font-weight:700;color:{C_PRI}">{c}</td>'
                    f'<td class="td-num">{len(_r)}</td>'
@@ -2994,7 +3036,7 @@ def _plan_block(view):
                     f'<td style="min-width:120px"><div style="background:#ECEFF1;border-radius:4px;height:14px">'
                     f'<div style="width:{min(100, pc_):.0f}%;background:{col};height:14px;border-radius:4px"></div>'
                     f'</div></td><td class="td-num" style="font-size:11px;color:#607D8B">{f"{pc_:.0f}% filled" if pl else "no planned qty"}</td></tr>')
-        _tot = {k: sum((_sp.get(g_) or {}).get(k, 0) for g_ in ('prev', 'new', 'extra', 'fin', 'unp'))
+        _tot = {k: sum((_sp.get(g_) or {}).get(k, 0) for g_ in ('prev', 'new', 'extra', 'over', 'fin', 'unp'))
                 for k in ('planned', 'filled', 'packed', 'dispatched')}
         _tot['lines'] = len(items)
         split_table = (f'<div style="padding:4px 18px 12px">'
@@ -3002,7 +3044,9 @@ def _plan_block(view):
                        f'{_prevm} LEFTOVER vs NEW {_thism} ORDERS</div>'
                        f'<div style="font-size:11px;color:#607D8B;padding:0 0 6px">'
                        f'Leftover = {_prevm.title()} plan balance carried into this plan. Where one product has both, '
-                       f'work counts against the leftover first (priority 1), the rest against the new order.</div>'
+                       f'work counts against the leftover first (priority 1), the rest against the new order. '
+                       f'Each line counts only up to its planned quantity; anything more is shown as '
+                       f'&ldquo;beyond line quantities&rdquo;. The total equals everything in the logs.</div>'
                        f'<table style="width:100%;font-size:12px;border-collapse:collapse">'
                        f'<thead><tr class="th-row"><th></th><th>LINES</th><th>PLANNED</th>'
                        f'<th>FILLED</th><th>PACKED</th><th>DISPATCHED</th><th>PROGRESS</th><th></th></tr></thead>'
@@ -3010,11 +3054,13 @@ def _plan_block(view):
                        f'{_srow(f"🆕 New {_thism.title()} orders", _sp["new"], C_SEC)}'
                        + (_srow("➕ Outside plan (added later)", _sp["extra"], "#4527A0")
                           if (_sp.get("extra") or {}).get("planned") else "")
+                       + (_srow("➕ Beyond line quantities", _sp["over"], "#4527A0")
+                          if (_sp.get("over") or {}).get("lines") else "")
                        + (_srow(f"⏳ {_prevm.title()} orders finishing", _sp["fin"], "#006064")
                           if (_sp.get("fin") or {}).get("lines") else "")
                        + (_srow("🆕 Not in plan list", _sp["unp"], "#AD1457")
                           if (_sp.get("unp") or {}).get("lines") else "") +
-                       f'{_srow("Total", _tot, C_PRI)}</tbody></table></div>')
+                       f'{_srow("Total (all work)", _tot, C_PRI)}</tbody></table></div>')
     cat_table = split_table + (f'<div style="padding:4px 18px 12px">'
                  f'<div style="font-weight:700;color:{C_PRI};font-size:12px;margin-bottom:5px">'
                  f'BY CATEGORY</div>'
@@ -3024,8 +3070,9 @@ def _plan_block(view):
                  # two legitimately differ — say so, or the gap reads as a bug
                  # (Director, 30 Sep 2026).
                  f'<div style="font-size:11px;color:#607D8B;padding:0 0 6px">'
-                 f'Counts only work done <strong>this month</strong> on batches matched to a '
-                 f'plan line.'
+                 f'Counts only work done <strong>this month</strong> credited to a plan line, '
+                 f'each line up to its planned quantity (work beyond that, last month&rsquo;s orders and '
+                 f'products not in the plan list are in the table above).'
                  + (f' A further <strong>{n(view["summary"].get("off_units", 0))} units</strong> '
                     f'were filled this month on batches no plan line claims (listed under '
                     f'&ldquo;Dispensed by RM but not matched&rdquo; below) — that is why the '
@@ -3069,17 +3116,21 @@ def _plan_block(view):
   </div>
   <div class="tile-row">{tiles}</div>
   <div style="padding:2px 18px 12px">
-    <div style="font-weight:700;color:{C_PRI};font-size:12px;margin-bottom:5px">HOW THE WHOLE PLAN IS MOVING (units, % of {n(s['units'])} planned)</div>
+    <div style="font-weight:700;color:{C_PRI};font-size:12px;margin-bottom:5px">HOW THE WHOLE PLAN IS MOVING (units credited to plan lines, % of {n(s['units'])} planned)</div>
     <table style="width:100%;font-size:12px;border-collapse:collapse">
       <tr><td style="width:110px;color:#546E7A;padding:2px 0">RM started</td>
           <td><div style="display:inline-block;background:{C_PRI};color:#fff;padding:2px 8px;border-radius:4px;min-width:60px;width:{(s.get('lines_rm', s['rm_started'])/s.get('lines', s['items'])*100) if s.get('lines', s['items']) else 0:.0f}%;box-sizing:border-box">{s.get('lines_rm', s['rm_started'])} of {s.get('lines', s['items'])} lines</div></td></tr>
       <tr><td style="color:#546E7A;padding:2px 0">Filled</td>
-          <td><div style="display:inline-block;background:{C_SEC};color:#fff;padding:2px 8px;border-radius:4px;min-width:60px;width:{min(100,(s['filled']/s['units']*100) if s['units'] else 0):.0f}%;box-sizing:border-box">{n(s['filled'])} &nbsp;({(s['filled']/s['units']*100) if s['units'] else 0:.1f}%)</div></td></tr>
+          <td><div style="display:inline-block;background:{C_SEC};color:#fff;padding:2px 8px;border-radius:4px;min-width:60px;width:{min(100,(s['cap_filled']/s['units']*100) if s['units'] else 0):.0f}%;box-sizing:border-box">{n(s['cap_filled'])} &nbsp;({(s['cap_filled']/s['units']*100) if s['units'] else 0:.1f}%)</div></td></tr>
       <tr><td style="color:#546E7A;padding:2px 0">Packed</td>
-          <td><div style="display:inline-block;background:{C_AMB};color:#fff;padding:2px 8px;border-radius:4px;min-width:60px;width:{min(100,(s['packed_sum']/s['units']*100) if s['units'] else 0):.0f}%;box-sizing:border-box">{n(s['packed_sum'])} &nbsp;({(s['packed_sum']/s['units']*100) if s['units'] else 0:.1f}%)</div></td></tr>
+          <td><div style="display:inline-block;background:{C_AMB};color:#fff;padding:2px 8px;border-radius:4px;min-width:60px;width:{min(100,(s['cap_packed']/s['units']*100) if s['units'] else 0):.0f}%;box-sizing:border-box">{n(s['cap_packed'])} &nbsp;({(s['cap_packed']/s['units']*100) if s['units'] else 0:.1f}%)</div></td></tr>
       <tr><td style="color:#546E7A;padding:2px 0">Dispatched</td>
-          <td><div style="display:inline-block;background:{C_ORG};color:#fff;padding:2px 8px;border-radius:4px;min-width:60px;width:{min(100,(s['disp_sum']/s['units']*100) if s['units'] else 0):.0f}%;box-sizing:border-box">{n(s['disp_sum'])} &nbsp;({(s['disp_sum']/s['units']*100) if s['units'] else 0:.1f}%)</div></td></tr>
+          <td><div style="display:inline-block;background:{C_ORG};color:#fff;padding:2px 8px;border-radius:4px;min-width:60px;width:{min(100,(s['cap_disp']/s['units']*100) if s['units'] else 0):.0f}%;box-sizing:border-box">{n(s['cap_disp'])} &nbsp;({(s['cap_disp']/s['units']*100) if s['units'] else 0:.1f}%)</div></td></tr>
     </table>
+    <div style="font-size:11px;color:#607D8B;padding:6px 0 0">Each line counts only up to its planned quantity.
+      All filling this month: <strong>{n(s['filled'])}</strong> = {n(s['cap_filled'])} credited to plan
+      + {n(s['over_filled'])} beyond line quantities + {n(s.get('fin_filled', 0))} on last month's orders
+      + {n(s.get('unp_filled', 0))} not in the plan list.</div>
   </div>
   {cat_table}
   <div style="padding:0 16px 8px">
