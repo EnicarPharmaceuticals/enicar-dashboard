@@ -741,6 +741,67 @@ def _rm_info():
 
 RM_INFO = _rm_info()
 
+# ── P&G Quantum numbers in the Production Log (Nimish, 24 Dec 2026) ──────────
+# Production cannot see the P&G batch number when it makes the batch — the
+# number only arrives later from the Packaging team — so P&G lines are logged
+# under the Quantum order number (4308101, O004308108 …). That is expected, not
+# an entry error. Link each such row to the store's P&G batch (6+day+C85+serial)
+# of the same product dispensed up to 10 days before (or 2 after), one to one,
+# earliest first, so the batch counts normally and nobody is chased for a
+# number they could not know. Only an unmatched Quantum row is still flagged.
+_PG_RX = re.compile(r'^6\d{3}C85\d{3}$')
+_QUANTUM_RX = re.compile(r'^O?0*\d{6,8}$')
+QUANTUM_ALIAS = {}          # Quantum key -> P&G batch key
+QUANTUM_TEXT = {}           # Quantum key -> as typed in the Production Log
+def _link_quantum():
+    if _mfg_rows.empty:
+        return
+    pn = lambda x: re.sub(r'[^a-z0-9]', '', str(x or '').lower())
+    q = {}
+    for _, r in _mfg_rows.iterrows():
+        k = _bkey(r['Batch'])
+        if k and k not in RM_INFO and _QUANTUM_RX.match(k):
+            e = q.setdefault(k, {'prod': pn(r['Product']), 'date': r['Date'],
+                                 'size': float(r['Size'] or 0)})
+            QUANTUM_TEXT[k] = str(r['Batch']).strip()
+            if r['Date'] < e['date']:
+                e['date'] = r['Date']
+    used = {_bkey(b) for b in _mfg_rows['Batch'] if _bkey(b)}   # real numbers Production already wrote
+    for k, e in sorted(q.items(), key=lambda kv: (kv[1]['date'], kv[0])):
+        def cands(exact):
+            out = []
+            for kk, v in RM_INFO.items():
+                if kk in used or not _PG_RX.match(kk) or not v.get('date'):
+                    continue
+                vp = pn(v.get('product'))
+                same = vp == e['prod'] if exact else bool(vp) and (vp.startswith(e['prod']) or e['prod'].startswith(vp))
+                if same and -2 <= (e['date'] - v['date']).days <= 10:
+                    out.append((kk, v))
+            return out
+        c = cands(True) or cands(False)
+        if not c:
+            continue
+        c.sort(key=lambda kv: (kv[1]['date'], abs((kv[1].get('size') or 0) - e['size']), kv[0]))
+        QUANTUM_ALIAS[k] = c[0][0]
+        used.add(c[0][0])
+_link_quantum()
+for _q, _p in QUANTUM_ALIAS.items():          # production stage follows the P&G number
+    _m = MFG.pop(_q, None)
+    if not _m:
+        continue
+    if _p in MFG:
+        _t = MFG[_p]
+        for _f in ('made', 'wip', 'lots'):
+            _t[_f] += _m[_f]
+        _t['start'] = min(_t['start'], _m['start'])
+        _t['done'] = max([d for d in (_t['done'], _m['done']) if d], default=None)
+        _t['open'] = _t['open'] or _m['open']
+    else:
+        MFG[_p] = dict(_m)
+if QUANTUM_ALIAS:
+    print('  P&G Quantum numbers linked: ' + ', '.join(f'{QUANTUM_TEXT[q]}→{RM_INFO[p]["batch"]}'
+                                                      for q, p in QUANTUM_ALIAS.items()))
+
 # ── Physical-yield check ─────────────────────────────────────────────────────
 # Filled/packed units × pack size must fit inside the bulk batch RM dispensed.
 # The 11 Sep 2026 audit found 20 impossible batches (Magascon SL05423 claimed
@@ -4779,6 +4840,9 @@ def _dept_open_items():
             if not _recent(r.iat[i, cd]):
                 continue
             prod, bat, qty = _s(r.iat[i, cp]), _s(r.iat[i, cb]), _s(r.iat[i, cq])
+            if _bkey(bat) in QUANTUM_ALIAS:       # P&G Quantum number — linked, not an error
+                _prodkeys.add(QUANTUM_ALIAS[_bkey(bat)])
+                continue
             chk = _s(r.iat[i, cc]) if cc is not None else ''
             if prod and qty and bat in ('', '-'):
                 add('Production', f'prod-blank-batch:r{i+4}',
@@ -5001,7 +5065,12 @@ def dept_scoreboard_html():
     total = len(DEPT_OPEN_ITEMS)
     note = ('<div style="font-size:11px;color:#607D8B;padding:0 18px 12px">An item clears from this board '
             'by itself at the next refresh after the entry sheet is corrected. Each team also gets a '
-            'Monday morning reminder email while it has open items.</div>')
+            'Monday morning reminder email while it has open items.'
+            + (' <br>P&amp;G batches logged in Production under the Quantum number (the P&amp;G number '
+               'comes later from Packaging) are linked automatically — not an entry error: '
+               + ', '.join(f'{QUANTUM_TEXT[q]} → {RM_INFO[p]["batch"]}' for q, p in QUANTUM_ALIAS.items()) + '.'
+               if QUANTUM_ALIAS else '')
+            + '</div>')
     body = (f'<div class="tile-row">{tiles}</div>'
             + (f'<details style="padding:0 0 6px"><summary style="cursor:pointer;font-size:12px;font-weight:700;'
                f'color:{C_PRI};padding:4px 18px">Show the {total} open item(s)</summary>{lists}</details>'
