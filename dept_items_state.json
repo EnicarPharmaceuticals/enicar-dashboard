@@ -4,21 +4,21 @@
    "team": "Packing",
    "desc": "Funbact FA086 — 12,000 dispatched, only 5,000 filled: 7,000 of filling is missing. Add the missing filling rows. Look at filling row 1369 (5,000).",
    "first_seen": "2026-11-07",
-   "last_seen": "2026-12-24",
+   "last_seen": "2026-12-25",
    "section": "Ointment & External"
   },
   "never-filled:FA091": {
    "team": "Packing",
    "desc": "Funbact FA091 — 6,035 packed, no filling entry. Add its filling rows. Look at packing rows 1883 (4,500), 1893 (1,535).",
    "first_seen": "2026-11-25",
-   "last_seen": "2026-12-24",
+   "last_seen": "2026-12-25",
    "section": "Ointment & External"
   },
   "disp-gt-fill:FA090": {
    "team": "Packing",
    "desc": "Funbact FA090 — 6,000 dispatched, only 4,900 filled: 1,100 of filling is missing. Add the missing filling rows. Look at filling rows 1427 (2,450), 1444 (2,450).",
    "first_seen": "2026-11-28",
-   "last_seen": "2026-12-24",
+   "last_seen": "2026-12-25",
    "section": "Ointment & External"
   },
   "never-filled:FA116": {
@@ -26,323 +26,225 @@
    "desc": "Funbact FA116 — 605 packed, no filling entry. Add its filling rows. Look at packing row 2070 (605).",
    "section": "Ointment & External",
    "first_seen": "2026-12-10",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:GE21323": {
    "team": "Stores",
    "desc": "MZ-CAL PLUS SUSPENSION batch GE21323 — RM Dispensing row 1062 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-11-22",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:ALE-156": {
    "team": "Stores",
    "desc": "Alaize batch ALE-156 — RM Dispensing row 1063 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-12-01",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:GE14319": {
    "team": "Stores",
    "desc": "EMITOSS batch GE14319 — RM Dispensing row 1064 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-12-01",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:ALE-157": {
    "team": "Stores",
    "desc": "Alaize batch ALE-157 — RM Dispensing row 1065 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-12-01",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:RE-171353": {
    "team": "Stores",
    "desc": "Redsun Jelly (Blackberry Flavour) batch RE-171353 — RM Dispensing row 1066 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-12-02",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:RE-761412": {
    "team": "Production",
    "desc": "Redsun Jelly (Dragon Fruit Flavour) — Production rows 568, 570 say batch RE-761412, but the store dispensed it as RE-341370 on 03 Dec. Check the number printed on the goods and correct whichever is wrong.",
    "section": null,
    "first_seen": "2026-12-11",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:6323C85001": {
    "team": "Stores",
    "desc": "POLYBION LC 400 ML batch 6323C85001 — RM Dispensing row 1067 has no dispensing date. The row was filled in from the Production Log; enter the date and check the quantities.",
    "section": null,
    "first_seen": "2026-12-12",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "po-missing:2026-12": {
    "team": "Exports",
-   "desc": "11 of 95 dispatch rows this month have no PO number — enter the PO with each dispatch entry",
+   "desc": "11 of 111 dispatch rows this month have no PO number — enter the PO with each dispatch entry",
    "section": null,
    "first_seen": "2026-12-15",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "fill-half-row:r1959": {
    "team": "Packing",
    "desc": "Setflow Oral Solution — filling row 1959: no quantity entered. Complete the row or delete it.",
    "section": "Line 5, Viscid & Ronfit Cold 5 ml",
    "first_seen": "2026-12-16",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "disp-gt-fill:EF028": {
    "team": "Packing",
    "desc": "Funbact-A EF028 — 66,000 dispatched, only 56,240 filled: 9,760 of filling is missing. Add the missing filling rows. Look at filling rows 1716 (45,000), 1735 (11,240).",
    "section": "Ointment & External",
    "first_seen": "2026-12-16",
-   "last_seen": "2026-12-24"
-  },
-  "no-rm:4308101": {
-   "team": "Stores",
-   "desc": "POLYBION ACTIVE 150 ML batch 4308101 — made on 14 Dec (5,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 599)",
-   "section": null,
-   "first_seen": "2026-12-16",
-   "last_seen": "2026-12-24"
-  },
-  "no-rm:4308102": {
-   "team": "Stores",
-   "desc": "POLYBION ACTIVE 300 ML batch 4308102 — made on 14 Dec (5,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 600)",
-   "section": null,
-   "first_seen": "2026-12-18",
-   "last_seen": "2026-12-24"
-  },
-  "no-rm:4308104": {
-   "team": "Stores",
-   "desc": "POLYBION ACTIVE 300 ML batch 4308104 — made on 15 Dec (5,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 607)",
-   "section": null,
-   "first_seen": "2026-12-18",
-   "last_seen": "2026-12-24"
-  },
-  "no-rm:4308105": {
-   "team": "Stores",
-   "desc": "POLYBION ACTIVE 300 ML batch 4308105 — made on 15 Dec (5,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 608)",
-   "section": null,
-   "first_seen": "2026-12-18",
-   "last_seen": "2026-12-24"
-  },
-  "no-such-batch:ME-15582": {
-   "team": "Packing",
-   "desc": "Setflow Oral Solution ME-15582 — 24,000 filled under a batch number that is in neither the store's log nor the Production Log. Correct the batch number, or tell Stores to add the batch if it is real. Look at filling row 1993 (24,000).",
-   "section": "Line 5, Viscid & Ronfit Cold 5 ml",
-   "first_seen": "2026-12-18",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "yield:EF031": {
    "team": "Packing",
    "desc": "Funbact-A EF031 — 94,000 filled — the batch can only make about 66,700. A row is entered twice or carries another batch's number. Look at filling rows 1985 (66,000), 2001 (14,000), 2004 (14,000).",
    "section": "Ointment & External",
    "first_seen": "2026-12-18",
-   "last_seen": "2026-12-24"
-  },
-  "no-rm:SL05440": {
-   "team": "Production",
-   "desc": "MEGAVIT-18 — Production row 626 says batch SL05440, but the store dispensed it as SLO5440 on 17 Dec. Check the number printed on the goods and correct whichever is wrong.",
-   "section": null,
-   "first_seen": "2026-12-19",
-   "last_seen": "2026-12-24"
-  },
-  "yield:6352C85001": {
-   "team": "Packing",
-   "desc": "POLYBION LC 300ML 6352C85001 — 33,000 filled — the batch can only make about 16,700. A row is entered twice or carries another batch's number. Look at filling row 2008 (33,000).",
-   "section": "Line 4",
-   "first_seen": "2026-12-19",
-   "last_seen": "2026-12-24"
-  },
-  "no-rm:O004308108": {
-   "team": "Stores",
-   "desc": "POLYBION LC 300 ML batch O004308108 — made on 17 Dec (10,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 624)",
-   "section": null,
-   "first_seen": "2026-12-19",
-   "last_seen": "2026-12-24"
-  },
-  "pack-gt-fill:EF030": {
-   "team": "Packing",
-   "desc": "Funbact-A EF030 — 1,32,000 packed — the batch can only make about 66,700. A row is entered twice or carries another batch's number. Look at packing rows 2159 (66,000), 2177 (66,000).",
-   "section": "Ointment & External",
-   "first_seen": "2026-12-19",
-   "last_seen": "2026-12-24"
-  },
-  "pack-gt-fill:26CH0119": {
-   "team": "Packing",
-   "desc": "Viscid 26CH0119 — 98,400 packed, only 36,000 filled: 62,400 of filling is missing, or a packing row has the wrong batch number. Look at filling row 1979 (36,000); packing rows 2186 (33,000), 2199 (65,400).",
-   "section": "Line 5, Viscid & Ronfit Cold 5 ml",
-   "first_seen": "2026-12-19",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "yield:EF032": {
    "team": "Packing",
    "desc": "Funbact-A EF032 — 1,70,000 filled — the batch can only make about 66,700. A row is entered twice or carries another batch's number. Look at filling rows 1986 (52,000), 2000 (42,000), 2005 (52,000), 2010 (24,000).",
    "section": "Ointment & External",
    "first_seen": "2026-12-19",
-   "last_seen": "2026-12-24"
-  },
-  "no-such-batch:ME-157582": {
-   "team": "Packing",
-   "desc": "Setflow Oral Solution ME-157582 — 21,000 filled under a batch number that is in neither the store's log nor the Production Log. Correct the batch number, or tell Stores to add the batch if it is real. Look at filling row 2014 (21,000).",
-   "section": "Line 5, Viscid & Ronfit Cold 5 ml",
-   "first_seen": "2026-12-19",
-   "last_seen": "2026-12-24"
-  },
-  "pack-gt-fill:ME-16581": {
-   "team": "Packing",
-   "desc": "Setflow Oral Solution ME-16581 — 50,000 packed, only 42,000 filled: 8,000 of filling is missing, or a packing row has the wrong batch number. Look at filling rows 1973 (24,500), 1977 (17,500); packing rows 2172 (12,800), 2183 (16,000), 2195 (17,000), 2209 (4,200).",
-   "section": "Line 5, Viscid & Ronfit Cold 5 ml",
-   "first_seen": "2026-12-19",
-   "last_seen": "2026-12-24"
-  },
-  "never-filled:TH-0108": {
-   "team": "Packing",
-   "desc": "Debact-200 TH-0108 — 23,000 packed, no filling entry. Add its filling rows. Look at packing row 2219 (23,000).",
-   "section": "Lines 1, 2 & 3",
-   "first_seen": "2026-12-22",
-   "last_seen": "2026-12-24"
-  },
-  "pack-gt-fill:ME-17582": {
-   "team": "Packing",
-   "desc": "Setflow Oral Solution ME-17582 — 44,400 packed, only 5,000 filled: 39,400 of filling is missing, or a packing row has the wrong batch number. Look at filling row 1978 (5,000); packing rows 2210 (11,500), 2225 (19,700), 2244 (13,200).",
-   "section": "Line 5, Viscid & Ronfit Cold 5 ml",
-   "first_seen": "2026-12-22",
-   "last_seen": "2026-12-24"
-  },
-  "no-rm:4308107": {
-   "team": "Stores",
-   "desc": "OSTO-POLYBION batch 4308107 — made on 18 Dec (10,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 633)",
-   "section": null,
-   "first_seen": "2026-12-22",
-   "last_seen": "2026-12-24"
-  },
-  "dispatch-late": {
-   "team": "Exports",
-   "desc": "Dispatch Log is filled only up to 18 Dec. 4 working days are missing (19 Dec, 21 Dec, 22 Dec, 23 Dec). Enter each day's dispatches the same evening — until then the daily report shows them as \"not entered yet\".",
-   "section": null,
-   "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "never-filled:FA119": {
    "team": "Packing",
    "desc": "Funbact FA119 — 595 packed, no filling entry. Add its filling rows. Look at packing row 2240 (595).",
    "section": "Ointment & External",
    "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "pack-gt-fill:T16005": {
    "team": "Packing",
    "desc": "Albendazole Suspension 400 mg/10 m T16005 — 2,62,900 packed, but the whole batch made 2,27,300: 35,600 too many. A packing row carries another batch's number or is entered twice. Look at packing rows 1760 (37,500), 1830 (43,000), 1839 (62,000), 2175 (6,000), 2190 (13,500), 2202 (3,500), 2221 (32,400), 2242 (65,000).",
    "section": "Lines 1, 2 & 3",
    "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
-  },
-  "pack-gt-fill:EF033": {
-   "team": "Packing",
-   "desc": "Funbact-A EF033 — 66,000 packed, only 50,000 filled: 16,000 of filling is missing, or a packing row has the wrong batch number. Look at filling rows 2011 (26,000), 2025 (24,000); packing rows 2197 (26,000), 2216 (24,000), 2237 (16,000).",
-   "section": "Ointment & External",
-   "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
-  },
-  "pack-gt-fill:6351C85001": {
-   "team": "Packing",
-   "desc": "POLYBION LC 300ML 6351C85001 — 33,000 packed — the batch can only make about 16,700. A row is entered twice or carries another batch's number. Look at packing rows 2212 (3,000), 2224 (30,000).",
-   "section": "Line 4",
-   "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
-  },
-  "yield:TH-0101": {
-   "team": "Packing",
-   "desc": "Debact-200 TH-0101 — 55,550 filled — the batch can only make about 30,000. A row is entered twice or carries another batch's number. Look at filling rows 2027 (25,250), 2041 (30,300).",
-   "section": "Lines 1, 2 & 3",
-   "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:XSBE26004": {
    "team": "Stores",
    "desc": "Bizfer-XT Syrup batch XSBE26004 — made on 22 Dec (4,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production rows 654, 656)",
    "section": null,
    "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:EL-2612": {
    "team": "Stores",
    "desc": "MEBEROQ batch EL-2612 — made on 22 Dec (455 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 655)",
    "section": null,
    "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
-  },
-  "no-such-batch:XBSE26004": {
-   "team": "Packing",
-   "desc": "Bizfer-XT Syrup XBSE26004 — 20,000 filled under a batch number that is in neither the store's log nor the Production Log. Correct the batch number, or tell Stores to add the batch if it is real. Look at filling rows 2047 (3,400), 2058 (16,600); packing row 2255 (19,825).",
-   "section": "Lines 1, 2 & 3",
-   "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:REN033": {
    "team": "Stores",
    "desc": "DASLIN-NF batch REN033 — made on 22 Dec (5,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 658)",
    "section": null,
    "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "yield:FA121": {
    "team": "Packing",
-   "desc": "Funbact FA121 — 19,600 filled. A row is entered twice or carries another batch's number or pack size. Look at filling rows 2003 (400), 2009 (200), 2035 (16,000), 2036 (1,000), 2037 (1,700), 2038 (300).",
+   "desc": "Funbact FA121 — 3,600 filled. A row is entered twice or carries another batch's number or pack size. Look at filling rows 2003 (400), 2009 (200), 2036 (1,000), 2037 (1,700), 2038 (300).",
    "section": "Ointment & External",
    "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "pack-gt-fill:RE-351371": {
    "team": "Packing",
    "desc": "REDSUN(Rose Apple) RE-351371 — 33,600 packed, only 33,000 filled: 600 of filling is missing, or a packing row has the wrong batch number. Look at filling row 2051 (33,000); packing row 2254 (33,600).",
-   "section": "Pouch",
+   "section": "Ointment & External",
    "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "yield:U-196": {
    "team": "Packing",
    "desc": "Gavinique U-196 — 1,47,000 filled. A row is entered twice or carries another batch's number or pack size. Look at filling rows 2013 (17,000), 2024 (50,000), 2034 (52,000), 2052 (28,000).",
    "section": "Pouch",
    "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "yield:FA122": {
    "team": "Packing",
    "desc": "Funbact FA122 — 6,400 filled. A row is entered twice or carries another batch's number or pack size. Look at filling rows 2026 (3,000), 2029 (1,000), 2056 (2,400).",
    "section": "Ointment & External",
    "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
-  },
-  "pack-zeroed-retyped:r2177": {
-   "team": "Packing",
-   "desc": "Funbact-A EF030 — packing row 2177 was set to 0 (the remark says it is a duplicate / zeroed) but now has a quantity again (66,000), so it is counted twice. If it is a duplicate, set it back to 0 or delete the row; if it is real, take 'zeroed' out of the remark.",
-   "section": "Ointment & External",
-   "first_seen": "2026-12-23",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:U-192": {
    "team": "Stores",
    "desc": "Unisang Tonic batch U-192 — made on 23 Dec (3,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 659)",
    "section": null,
    "first_seen": "2026-12-24",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:RE-501386": {
    "team": "Stores",
    "desc": "REDSUN JELLY (Orange Flavour) batch RE-501386 — made on 23 Dec (420 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 660)",
    "section": null,
    "first_seen": "2026-12-24",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
   },
   "no-rm:U-193": {
    "team": "Stores",
    "desc": "Unisang Tonic batch U-193 — made on 23 Dec (3,000 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 661)",
    "section": null,
    "first_seen": "2026-12-24",
-   "last_seen": "2026-12-24"
+   "last_seen": "2026-12-25"
+  },
+  "no-rm:EL-2555": {
+   "team": "Stores",
+   "desc": "Bonaplex Syrup batch EL-2555 — made on 23 Dec (9,340 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 662)",
+   "section": null,
+   "first_seen": "2026-12-24",
+   "last_seen": "2026-12-25"
+  },
+  "no-rm:RE-81449": {
+   "team": "Stores",
+   "desc": "Parastop - C Syrup batch RE-81449 — made on 23 Dec (2,525 L/Kg), but there is no dispensing entry. Add its row in the RM Dispensing Log. (Production row 663)",
+   "section": null,
+   "first_seen": "2026-12-24",
+   "last_seen": "2026-12-25"
+  },
+  "no-such-batch:RE-081449": {
+   "team": "Packing",
+   "desc": "Paratop-c RE-081449 — 25,250 filled under a batch number that is in neither the store's log nor the Production Log. Correct the batch number, or tell Stores to add the batch if it is real. Look at filling row 2061 (25,250).",
+   "section": "Line 4",
+   "first_seen": "2026-12-24",
+   "last_seen": "2026-12-25"
+  },
+  "disp-gt-fill:ME-16581": {
+   "team": "Packing",
+   "desc": "Setflow Oral Solution ME-16581 — 49,750 dispatched, only 42,000 filled: 7,750 of filling is missing. Add the missing filling rows. Look at filling rows 1973 (24,500), 1977 (17,500).",
+   "section": "Line 5, Viscid & Ronfit Cold 5 ml",
+   "first_seen": "2026-12-24",
+   "last_seen": "2026-12-25"
+  },
+  "disp-gt-fill:26CH0119": {
+   "team": "Packing",
+   "desc": "Viscid 26CH0119 — 58,200 dispatched, only 36,000 filled: 22,200 of filling is missing. Add the missing filling rows. Look at filling row 1979 (36,000).",
+   "section": "Line 5, Viscid & Ronfit Cold 5 ml",
+   "first_seen": "2026-12-24",
+   "last_seen": "2026-12-25"
+  },
+  "pack-gt-fill:RE-431379": {
+   "team": "Packing",
+   "desc": "Redsun jelly ( Apricot ) RE-431379 — 89,440 packed — the batch can only make about 47,000. A row is entered twice or carries another batch's number. Look at packing rows 2246 (44,720), 2265 (44,720).",
+   "section": "Pouch",
+   "first_seen": "2026-12-24",
+   "last_seen": "2026-12-25"
+  },
+  "no-such-batch:U-200": {
+   "team": "Packing",
+   "desc": "Cervoline U-200 — 2,500 filled under a batch number that is in neither the store's log nor the Production Log. Correct the batch number, or tell Stores to add the batch if it is real. Look at filling row 2062 (2,500).",
+   "section": "Lines 1, 2 & 3",
+   "first_seen": "2026-12-24",
+   "last_seen": "2026-12-25"
   }
  },
- "updated": "2026-12-24"
+ "updated": "2026-12-25"
 }
