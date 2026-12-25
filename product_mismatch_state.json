@@ -133,6 +133,7 @@
   "10000.0|party|u156|u136": "2026-12-25",
   "10000.0|party|u156|u148": "2026-12-25",
   "10000.0|party|u156|u167": "2026-12-25",
+  "10000.0|party|u156|u199": "2026-12-25",
   "10000.0|party|u156|uo005": "2026-12-25",
   "10000.0|party|u156|vfs016": "2026-12-25",
   "10000.0|party|u156|vm53720": "2026-12-25",
@@ -337,6 +338,7 @@
   "13200.0|party|cor0292|ne05232": "2026-12-25",
   "13200.0|product|lineno1|lineno2": "2026-12-25",
   "13500.0|party|el2449|u192": "2026-12-25",
+  "13500.0|party|el2449|u194": "2026-12-25",
   "13500.0|product|lineno1|lineno2": "2026-12-25",
   "14000.0|party|ef031|26ch0110": "2026-12-25",
   "14000.0|party|ef031|6140c85001": "2026-12-25",
@@ -554,6 +556,7 @@
   "17500.0|product|lineno4|lineno2": "2026-12-25",
   "17500.0|product|lineno4|lineno3": "2026-12-25",
   "17500.0|product|lineno4|lineno5": "2026-12-25",
+  "17700.0|party|th0104|th0205": "2026-12-25",
   "1800.0|party|tpc040|ept010": "2026-12-25",
   "1800.0|party|tpc040|gp84866": "2026-12-25",
   "1800.0|party|tpc040|ne05232": "2026-12-25",
@@ -601,9 +604,11 @@
   "19000.0|party|6140c85001|el2482": "2026-12-25",
   "19000.0|party|6140c85001|el2494": "2026-12-25",
   "19000.0|party|6140c85001|el2506": "2026-12-25",
+  "19000.0|party|6140c85001|el2555": "2026-12-25",
   "19000.0|party|6140c85001|el2599": "2026-12-25",
   "19000.0|party|6140c85001|ge23334": "2026-12-25",
   "19000.0|party|6140c85001|ge98305": "2026-12-25",
+  "19000.0|party|6140c85001|gp87873": "2026-12-25",
   "19000.0|party|6140c85001|me14578": "2026-12-25",
   "19000.0|party|6140c85001|re261362": "2026-12-25",
   "19000.0|party|6140c85001|re821265": "2026-12-25",
@@ -879,6 +884,7 @@
   "25250.0|product|lineno2|lineno4": "2026-12-25",
   "26000.0|party|re021330|26ch0038": "2026-12-25",
   "26000.0|party|re021330|26ch0104": "2026-12-25",
+  "26000.0|party|re021330|26ch0123": "2026-12-25",
   "26000.0|party|re021330|ce349517": "2026-12-25",
   "26000.0|party|re021330|ef008": "2026-12-25",
   "26000.0|party|re021330|ef033": "2026-12-25",
@@ -891,6 +897,7 @@
   "26000.0|party|re021330|re931295": "2026-12-25",
   "26000.0|party|re021330|re961298": "2026-12-25",
   "26000.0|party|re021330|vm32718": "2026-12-25",
+  "26000.0|product|flatsachet|flatsachet01": "2026-12-25",
   "26000.0|product|flatsachet|lineno1": "2026-12-25",
   "26000.0|product|flatsachet|lineno2": "2026-12-25",
   "26000.0|product|flatsachet|lineno4": "2026-12-25",
@@ -1926,6 +1933,8 @@
   "63000.0|party|26ch0059|26ch0089": "2026-12-25",
   "63000.0|party|26ch0059|26ch0114": "2026-12-25",
   "63000.0|party|26ch0059|26ch0115": "2026-12-25",
+  "63000.0|party|26ch0059|26ch0122": "2026-12-25",
+  "63000.0|product|flatsachet|flatsachet01": "2026-12-25",
   "6309C85001|party|proctergamblehealthlimited|proctergamblehealthlimitedllu": "2026-12-24",
   "6309C85001|product|polybionactive300ml|polybionactive": "2026-12-24",
   "6317C85001|party|proctergamblehealthlimited|proctergamblehealthlimitedllu": "2026-12-24",
@@ -2011,6 +2020,7 @@
   "6800.0|product|lineno4|lineno2": "2026-12-25",
   "69000.0|party|re031304|el2491": "2026-12-25",
   "69000.0|party|re031304|ge15308": "2026-12-25",
+  "69000.0|party|re031304|re451381": "2026-12-25",
   "69000.0|party|re031304|sl05415": "2026-12-25",
   "69000.0|product|flatsachet|lineno1": "2026-12-25",
   "7000.0|party|el2389|26ch0070": "2026-12-25",
@@ -2069,7 +2079,6 @@
   "7300.0|product|lineno2|lineno4": "2026-12-25",
   "73000.0|party|et51329|cnj019": "2026-12-25",
   "73000.0|party|et51329|re191355": "2026-12-25",
-  "73000.0|party|et51329|re501386": "2026-12-25",
   "73000.0|product|flatsachet|lineno4": "2026-12-25",
   "74000.0|party|re871270|26ch0038": "2026-12-25",
   "74000.0|party|re871270|el2482": "2026-12-25",
@@ -2098,6 +2107,7 @@
   "76000.0|party|re621243|el2491": "2026-12-25",
   "76000.0|party|re621243|re111347": "2026-12-25",
   "76000.0|party|re621243|re211357": "2026-12-25",
+  "76000.0|party|re621243|re501386": "2026-12-25",
   "76000.0|party|re621243|re841267": "2026-12-25",
   "76000.0|party|re621243|sl05417": "2026-12-25",
   "77000.0|party|re891272|26ch0104": "2026-12-25",
@@ -2440,6 +2450,14 @@
       "qty": 10000.0,
       "stage": "Filling started"
     },
+    "EL-2606": {
+      "batch": "EL-2606",
+      "company": "Prahem Laboratories LLP",
+      "date": "2026-12-25",
+      "product": "BR-PARACETAMOL CHILDREN ELIXIR",
+      "qty": 2025.0,
+      "stage": "RM dispensed"
+    },
     "EL-2607": {
       "batch": "EL-2607",
       "company": "Reliance Pharma& Exports Pvt. Ltd",
@@ -2479,6 +2497,22 @@
       "product": "Gudapet",
       "qty": 2000.0,
       "stage": "Filling started"
+    },
+    "GP-87873": {
+      "batch": "GP-87873",
+      "company": "GROUP PHARMACEUTICALS LTD",
+      "date": "2026-12-23",
+      "product": "PROLISER",
+      "qty": 5000.0,
+      "stage": "RM dispensed"
+    },
+    "GP-88874": {
+      "batch": "GP-88874",
+      "company": "GROUP PHARMACEUTICALS LTD",
+      "date": "2026-12-25",
+      "product": "PROLISER",
+      "qty": 5000.0,
+      "stage": "RM dispensed"
     },
     "GSE009": {
       "batch": "GSE009",
@@ -2608,6 +2642,14 @@
       "qty": 1500.0,
       "stage": "RM dispensed"
     },
+    "RE-041444": {
+      "batch": "RE-041444",
+      "company": "RONAK EXIM PVT LTD",
+      "date": "2026-12-25",
+      "product": "Ronfit Cold-D Fever, Cold & Cough Syrup - 5 ml (Sachet) (Ronak Lic)",
+      "qty": 1500.0,
+      "stage": "RM dispensed"
+    },
     "RE-081449": {
       "batch": "RE-081449",
       "company": "",
@@ -2640,6 +2682,30 @@
       "qty": 305.0,
       "stage": "RM dispensed"
     },
+    "SL05444": {
+      "batch": "SL05444",
+      "company": "SOCOMED PHARMA PVT. LTD (LLU)",
+      "date": "2026-12-24",
+      "product": "MAGASCON (Magaldrate & Simethicone Oral Suspension USP)",
+      "qty": 630.0,
+      "stage": "RM dispensed"
+    },
+    "SL05445": {
+      "batch": "SL05445",
+      "company": "SOCOMED PHARMA PVT. LTD (LLU)",
+      "date": "2026-12-24",
+      "product": "MAGASCON (Magaldrate & Simethicone Oral Suspension USP)",
+      "qty": 630.0,
+      "stage": "RM dispensed"
+    },
+    "SL05446": {
+      "batch": "SL05446",
+      "company": "SOCOMED PHARMA PVT. LTD (LLU)",
+      "date": "2026-12-24",
+      "product": "MAGASCON (Magaldrate & Simethicone Oral Suspension USP)",
+      "qty": 630.0,
+      "stage": "RM dispensed"
+    },
     "TH-0101": {
       "batch": "TH-0101",
       "company": "Therapeutic Pharmaceuticals",
@@ -2654,6 +2720,14 @@
       "date": "2026-12-17",
       "product": "Aeknil Syrup",
       "qty": 2020.0,
+      "stage": "RM dispensed"
+    },
+    "TH-0104": {
+      "batch": "TH-0104",
+      "company": "Therapeutic Pharmaceuticals",
+      "date": "2026-12-24",
+      "product": "Buferol Suspension",
+      "qty": 3540.0,
       "stage": "RM dispensed"
     },
     "TH-0107": {
@@ -2678,6 +2752,14 @@
       "date": "2026-12-17",
       "product": "Aeknil Syrup",
       "qty": 2020.0,
+      "stage": "RM dispensed"
+    },
+    "TH-0205": {
+      "batch": "TH-0205",
+      "company": "Therapeutic Pharmaceuticals",
+      "date": "2026-12-24",
+      "product": "Buferol Suspension",
+      "qty": 3540.0,
       "stage": "RM dispensed"
     },
     "VP-0731": {
