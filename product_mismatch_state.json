@@ -386,6 +386,7 @@
   "14900.0|product|lineno3|ointment": "2026-12-28",
   "1500.0|party|sl05386|ef006": "2026-12-28",
   "1500.0|party|sl05386|el2559": "2026-12-28",
+  "1500.0|party|sl05386|el64100": "2026-12-29",
   "1500.0|party|sl05386|fa084": "2026-12-28",
   "1500.0|party|sl05386|re061229": "2026-12-28",
   "1500.0|party|sl05386|u192": "2026-12-28",
@@ -560,12 +561,13 @@
   "17000.0|product|stickpacksachet|lineno5": "2026-12-28",
   "17500.0|party|el2464|el2497": "2026-12-28",
   "17500.0|party|el2464|ge105328": "2026-12-28",
+  "17500.0|party|el2464|gp88874": "2026-12-29",
   "17500.0|party|el2464|m17304": "2026-12-28",
   "17500.0|party|el2464|me16581": "2026-12-28",
   "17500.0|party|el2464|re081427": "2026-12-28",
-  "17500.0|product|lineno4|lineno2": "2026-12-28",
-  "17500.0|product|lineno4|lineno3": "2026-12-28",
-  "17500.0|product|lineno4|lineno5": "2026-12-28",
+  "17500.0|product|lineno2|lineno3": "2026-12-29",
+  "17500.0|product|lineno2|lineno4": "2026-12-29",
+  "17500.0|product|lineno2|lineno5": "2026-12-29",
   "17700.0|party|th0104|th0205": "2026-12-28",
   "1800.0|party|tpc040|ept010": "2026-12-28",
   "1800.0|party|tpc040|gp84866": "2026-12-28",
@@ -893,6 +895,7 @@
   "25000.0|product|lineno4|stickpacksachet": "2026-12-28",
   "25000|product|100ml|10ml": "2026-12-28",
   "25250.0|party|26ch0111|el2607": "2026-12-28",
+  "25250.0|party|26ch0111|re061452": "2026-12-29",
   "25250.0|party|26ch0111|re081449": "2026-12-28",
   "25250.0|party|26ch0111|th0108": "2026-12-28",
   "25250.0|product|lineno2|lineno1": "2026-12-28",
@@ -986,6 +989,7 @@
   "29000.0|party|fbe004|6199c85001": "2026-12-28",
   "29000.0|party|fbe004|6219c85001": "2026-12-28",
   "29000.0|party|fbe004|6331c85001": "2026-12-28",
+  "29000.0|party|fbe004|6359c85001": "2026-12-29",
   "29000.0|party|fbe004|el2498": "2026-12-28",
   "29000.0|party|fbe004|et19344": "2026-12-28",
   "29000.0|party|fbe004|ge14307": "2026-12-28",
@@ -1229,6 +1233,7 @@
   "35000.0|party|ale145|sl05390": "2026-12-28",
   "35000.0|party|ale145|sl05413": "2026-12-28",
   "35000.0|party|ale145|sl05424": "2026-12-28",
+  "35000.0|party|ale145|sl05445": "2026-12-29",
   "35000.0|party|ale145|u162": "2026-12-28",
   "35000.0|product|stickpacksachet|flatsachet": "2026-12-28",
   "35000.0|product|stickpacksachet|flatsachet01": "2026-12-28",
@@ -1621,6 +1626,7 @@
   "5000.0|party|ll0104|u160": "2026-12-28",
   "5000.0|party|ll0104|u170": "2026-12-28",
   "5000.0|party|ll0104|u171": "2026-12-28",
+  "5000.0|party|ll0104|u202": "2026-12-29",
   "5000.0|party|ll0104|vfs015": "2026-12-28",
   "5000.0|party|ll0104|vm16726": "2026-12-28",
   "5000.0|product|lineno5|external": "2026-12-28",
@@ -1721,6 +1727,7 @@
   "55000.0|party|alv005|26ch0098": "2026-12-28",
   "55000.0|party|alv005|ale158": "2026-12-28",
   "55000.0|party|alv005|el2493": "2026-12-28",
+  "55000.0|party|alv005|re491385": "2026-12-29",
   "55000.0|product|flatsachet|stickpacksachet": "2026-12-28",
   "56000.0|party|re611242|26ch0050": "2026-12-28",
   "56000.0|party|re611242|26ch0061": "2026-12-28",
@@ -2024,6 +2031,7 @@
   "66066.0|party|ef025|ef024": "2026-12-28",
   "66066.0|party|ef025|ef034": "2026-12-29",
   "66066.0|party|ef025|ef035": "2026-12-28",
+  "66066.0|party|ef025|ef036": "2026-12-29",
   "66240.0|party|reo354|aa0008": "2026-12-28",
   "66240.0|party|reo354|aa0009": "2026-12-28",
   "66240.0|party|reo354|aa0015": "2026-12-28",
@@ -2420,6 +2428,22 @@
       "qty": 3000.0,
       "stage": "RM dispensed"
     },
+    "BH-66102": {
+      "batch": "BH-66102",
+      "company": "BISHOP PHARMA LABS",
+      "date": "2026-12-29",
+      "product": "Solotone Tonic",
+      "qty": 3000.0,
+      "stage": "RM dispensed"
+    },
+    "BH-67103": {
+      "batch": "BH-67103",
+      "company": "BISHOP PHARMA LABS",
+      "date": "2026-12-29",
+      "product": "Solotone Tonic",
+      "qty": 1100.0,
+      "stage": "RM dispensed"
+    },
     "BM-08290": {
       "batch": "BM-08290",
       "company": "BLUE MAP PHARMACHEM (P2P)",
@@ -2530,6 +2554,14 @@
       "date": "2026-12-23",
       "product": "Meberoq",
       "qty": 15167.0,
+      "stage": "Filling started"
+    },
+    "EL-64100": {
+      "batch": "EL-64100",
+      "company": "",
+      "date": "2026-12-29",
+      "product": "Solotone",
+      "qty": 1500.0,
       "stage": "Filling started"
     },
     "EXTERNAL": {
@@ -2700,6 +2732,14 @@
       "qty": 1500.0,
       "stage": "RM dispensed"
     },
+    "RE-061447": {
+      "batch": "RE-061447",
+      "company": "RONAK EXIM PVT LTD",
+      "date": "2026-12-29",
+      "product": "Erythronak 125 (Enicar License)",
+      "qty": 3030.0,
+      "stage": "RM dispensed"
+    },
     "RE-081449": {
       "batch": "RE-081449",
       "company": "",
@@ -2826,6 +2866,14 @@
       "date": "2026-12-28",
       "product": "Nista",
       "qty": 305.0,
+      "stage": "RM dispensed"
+    },
+    "U203": {
+      "batch": "U203",
+      "company": "UNIQUE PHARMA.",
+      "date": "2026-12-29",
+      "product": "Stop-Lithiase",
+      "qty": 1010.0,
       "stage": "RM dispensed"
     },
     "VP-0731": {
